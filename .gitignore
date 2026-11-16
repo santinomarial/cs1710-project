@@ -14,3 +14,6 @@ tmp/
 .npmrc
 .netrc
 *.log
+
+# Large DOL LCA originals (~420 MB) stay local; URLs and SHA-256 are in data/raw/manifest.json.
+data/raw/LCA_Disclosure_Data_FY2025_Q*.xlsx

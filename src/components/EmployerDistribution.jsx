@@ -21,7 +21,7 @@ export default function EmployerDistribution() {
   const y = scaleBand().domain(bins.map(row => row.bin_order)).range([62, 369]).paddingInner(0.34);
   return (
     <figure className="distribution-panel" aria-labelledby="distribution-heading">
-      <div className="distribution-heading"><h3 id="distribution-heading">Most sponsors had one approval. Their share of approvals was smaller.</h3></div>
+      <div className="distribution-heading"><h3 id="distribution-heading">Most sponsors had one approval. Their share of approvals was smaller</h3></div>
       <ChartMeta source="USCIS Employer Data Hub" href={total.source_url} period="FY2025 · Oct 2024–Sep 2025" unit="Approved initial petitions, not applications filed or unique workers" />
       <div className="distribution-callout" aria-label="One-approval employer groups: two denominators">
         <div><strong>{percentage(single.employer_share_percent)}</strong><span>of named employer groups had <b>one initial approval</b></span><small>{number(single.employer_count)} of {number(total.population_employers)} groups</small></div>

@@ -36,11 +36,78 @@
     "provenance_basis": "User identifies this file as the complete USCIS FY2025 Employer Data Hub export; not independently re-downloaded"
   },
   {
+    "file": "LCA_Disclosure_Data_FY2025_Q1.xlsx",
+    "url": "https://www.dol.gov/sites/dolgov/files/ETA/oflc/pdfs/LCA_Disclosure_Data_FY2025_Q1.xlsx",
+    "status": "provided_local_untracked",
+    "acquisition_method": "Chrome browser download from the official landing page (https://www.dol.gov/agencies/eta/foreign-labor/performance), user-approved; copied byte-for-byte from Downloads",
+    "original_filename": "LCA_Disclosure_Data_FY2025_Q1.xlsx",
+    "retrieved_at_utc": "2026-11-16T19:57:06+00:00",
+    "ingested_at_utc": "2026-11-16T19:58:20.024854+00:00",
+    "reporting_period": "FY2025 Q1: determinations 2024-10-01 to 2024-12-31",
+    "bytes": 87690398,
+    "sha256": "17c08eccf8b2d543f502553f502b8165d85e3e93d86de6f7dbaed3e87c86911d",
+    "provenance_basis": "Byte length matched the server Content-Length from a HEAD request in the same browser session",
+    "git": "Untracked (gitignored, ~80\u2013145 MB). Re-download from url and verify sha256 to rebuild wage_comparison.csv."
+  },
+  {
+    "file": "LCA_Disclosure_Data_FY2025_Q2.xlsx",
+    "url": "https://www.dol.gov/sites/dolgov/files/ETA/oflc/pdfs/LCA_Disclosure_Data_FY2025_Q2.xlsx",
+    "status": "provided_local_untracked",
+    "acquisition_method": "Chrome browser download from the official landing page (https://www.dol.gov/agencies/eta/foreign-labor/performance), user-approved; copied byte-for-byte from Downloads",
+    "original_filename": "LCA_Disclosure_Data_FY2025_Q2.xlsx",
+    "retrieved_at_utc": "2026-11-16T19:57:32+00:00",
+    "ingested_at_utc": "2026-11-16T19:58:20.024854+00:00",
+    "reporting_period": "FY2025 Q2: determinations 2025-01-01 to 2025-03-31",
+    "bytes": 106951050,
+    "sha256": "bc5aaf90fa89ee2666757fe8b065ae95a8b40dde785df04adba226b4fb388d30",
+    "provenance_basis": "Byte length matched the server Content-Length from a HEAD request in the same browser session",
+    "git": "Untracked (gitignored, ~80\u2013145 MB). Re-download from url and verify sha256 to rebuild wage_comparison.csv."
+  },
+  {
+    "file": "LCA_Disclosure_Data_FY2025_Q3.xlsx",
+    "url": "https://www.dol.gov/sites/dolgov/files/ETA/oflc/pdfs/LCA_Disclosure_Data_FY2025_Q3.xlsx",
+    "status": "provided_local_untracked",
+    "acquisition_method": "Chrome browser download from the official landing page (https://www.dol.gov/agencies/eta/foreign-labor/performance), user-approved; copied byte-for-byte from Downloads",
+    "original_filename": "LCA_Disclosure_Data_FY2025_Q3.xlsx",
+    "retrieved_at_utc": "2026-11-16T19:57:57+00:00",
+    "ingested_at_utc": "2026-11-16T19:58:20.024854+00:00",
+    "reporting_period": "FY2025 Q3: determinations 2025-04-01 to 2025-06-30",
+    "bytes": 143867250,
+    "sha256": "fcabedf38c8cc3036334b7d38981878d29afb3d8ad7455ec12f127ed091a0d5e",
+    "provenance_basis": "Byte length matched the server Content-Length from a HEAD request in the same browser session",
+    "git": "Untracked (gitignored, ~80\u2013145 MB). Re-download from url and verify sha256 to rebuild wage_comparison.csv."
+  },
+  {
     "file": "LCA_Disclosure_Data_FY2025_Q4.xlsx",
     "url": "https://www.dol.gov/sites/dolgov/files/ETA/oflc/pdfs/LCA_Disclosure_Data_FY2025_Q4.xlsx",
-    "attempted_at_utc": "2026-10-26T01:14:57.626247+00:00",
-    "status": "blocked",
-    "error": "HTTP Error 403: Forbidden"
+    "status": "provided_local_untracked",
+    "acquisition_method": "Chrome browser download from the official landing page (https://www.dol.gov/agencies/eta/foreign-labor/performance), user-approved; copied byte-for-byte from Downloads",
+    "original_filename": "LCA_Disclosure_Data_FY2025_Q4.xlsx",
+    "retrieved_at_utc": "2026-11-16T19:42:28+00:00",
+    "ingested_at_utc": "2026-11-16T19:58:20.024854+00:00",
+    "reporting_period": "FY2025 Q4: determinations 2025-07-01 to 2025-09-30 (verified: all decision dates Jul\u2013Sep 2025, despite the layout header naming the full fiscal year)",
+    "bytes": 79134156,
+    "sha256": "81ebf97d471014b91ae685cb7eb505369d7c80af2de67944ddd7531814976370",
+    "provenance_basis": "Byte length matched the server Content-Length from a HEAD request in the same browser session",
+    "git": "Untracked (gitignored, ~80\u2013145 MB). Re-download from url and verify sha256 to rebuild wage_comparison.csv.",
+    "prior_automated_attempt": {
+      "attempted_at_utc": "2026-10-26T01:14:57.626247+00:00",
+      "status": "blocked",
+      "error": "HTTP Error 403: Forbidden"
+    }
+  },
+  {
+    "file": "LCA_Record_Layout_FY2025_Q4.pdf",
+    "url": "https://www.dol.gov/sites/dolgov/files/ETA/oflc/pdfs/LCA_Record_Layout_FY2025_Q4.pdf",
+    "status": "provided_local",
+    "acquisition_method": "Chrome browser download from the official landing page (https://www.dol.gov/agencies/eta/foreign-labor/performance), user-approved; copied byte-for-byte from Downloads",
+    "original_filename": "LCA_Record_Layout_FY2025_Q4.pdf",
+    "retrieved_at_utc": "2026-11-16T19:42:23+00:00",
+    "ingested_at_utc": "2026-11-16T19:58:20.024854+00:00",
+    "reporting_period": "Field definitions for the FY2025 LCA disclosure files",
+    "bytes": 171537,
+    "sha256": "cfb76ee122becffb860e71aa6e2f061ba5f8f5afee41690095ab8d8a1af1b18f",
+    "provenance_basis": "Byte length matched the server Content-Length from a HEAD request in the same browser session"
   },
   {
     "file": "bls_ooh.html",
@@ -82,6 +149,19 @@
     "status": "downloaded",
     "bytes": 556890,
     "sha256": "ad1300b76e21c428c4ac806f4620d28cc33e9beac9566d5ee454ca67e9a86aef"
+  },
+  {
+    "file": "oesm25nat.zip",
+    "url": "https://www.bls.gov/oes/special-requests/oesm25nat.zip",
+    "status": "provided_local",
+    "acquisition_method": "Chrome browser download from the official landing page (https://www.bls.gov/oes/tables.htm), user-approved; copied byte-for-byte from Downloads",
+    "original_filename": "oesm25nat.zip",
+    "retrieved_at_utc": "2026-11-16T19:38:32+00:00",
+    "ingested_at_utc": "2026-11-16T19:58:20.024854+00:00",
+    "reporting_period": "May 2025 OEWS national estimates (SOC 2018)",
+    "bytes": 279525,
+    "sha256": "b5855a37f3e03e779f6fbf173d3bbc94aeeff33426aef32fa95ce6d025bab1af",
+    "provenance_basis": "Byte length matched the server Content-Length from a HEAD request in the same browser session"
   },
   {
     "file": "open_doors_academic_level.xlsx",

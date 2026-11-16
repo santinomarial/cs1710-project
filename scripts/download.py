@@ -8,6 +8,7 @@ from pathlib import Path
 from urllib.request import Request, urlopen
 
 ROOT = Path(__file__).resolve().parents[1]
+MANUAL = {'provided_local', 'provided_local_untracked'}
 RAW = ROOT / 'data/raw'
 SOURCES = {
     'open_doors_enrollment.xlsx': 'https://opendoorsdata.org/wp-content/uploads/2025/11/Census_Overall-Enrollment-1949-2025_OD25_Website.xlsx',
@@ -56,8 +57,8 @@ def main():
     # A refresh applies only to managed URLs. Never overwrite a supplied original
     # or drop its provenance when rebuilding the retrieval manifest.
     records = preserved_manual_records(previous)
-    manual_urls = {r['url'] for r in records if r['status'] == 'provided_local'}
-    manual_names = {r['file'] for r in records if r['status'] == 'provided_local'}
+    manual_urls = {r['url'] for r in records if r['status'] in MANUAL}
+    manual_names = {r['file'] for r in records if r['status'] in MANUAL}
     for name, url in SOURCES.items():
         if name in manual_names:
             continue
@@ -82,9 +83,10 @@ def main():
 
 
 def preserved_manual_records(previous):
-    records = [r for r in previous if r['file'] not in SOURCES or r['status'] == 'provided_local']
+    records = [r for r in previous if r['file'] not in SOURCES or r['status'] in MANUAL]
     for record in records:
-        if record['status'] == 'provided_local':
+        # Untracked originals (too large for git) may be absent on a fresh clone; verify them when present.
+        if record['status'] == 'provided_local' or (record['status'] == 'provided_local_untracked' and (RAW / record['file']).is_file()):
             if hashlib.sha256((RAW / record['file']).read_bytes()).hexdigest() != record['sha256']:
                 raise ValueError(f'Manually supplied original changed: {record["file"]}')
     return records

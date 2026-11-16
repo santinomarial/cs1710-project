@@ -1,17 +1,17 @@
 :root {
   font-family: Arial, Helvetica, sans-serif;
-  color: #252a26;
-  background: #f7f5ee;
+  color: #12263d;
+  background: #eaf2fb;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   font-weight: 400;
-  --paper: #f7f5ee;
-  --ink: #252a26;
-  --accent: #ad412c;
-  --muted: #62665f;
-  --line: #d6d8cd;
-  --green: #243e33;
+  --paper: #eaf2fb;
+  --ink: #12263d;
+  --accent: #1f6fb8;
+  --muted: #47617e;
+  --line: #c2d1e3;
+  --green: #162f4c;
 }
 * {
   box-sizing: border-box;
@@ -45,7 +45,7 @@ a:focus-visible,
 select:focus-visible,
 input:focus-visible,
 summary:focus-visible {
-  outline: 3px solid #c87929;
+  outline: 3px solid #3a8fe0;
   outline-offset: 5px;
 }
 button {
@@ -139,7 +139,7 @@ section[id] {
   letter-spacing: 1.1px;
 }
 .edition span {
-  color: #92958a;
+  color: #708daf;
   margin-inline: 7px;
 }
 .eyebrow {
@@ -317,7 +317,7 @@ section[id] {
   place-items: center;
   font-size: 10px;
   font-weight: 400;
-  border: 1px solid #bdc1b4;
+  border: 1px solid #a4b9d1;
   color: var(--accent);
   letter-spacing: 0;
 }
@@ -341,7 +341,7 @@ p.small {
   color: var(--muted);
 }
 .chart-panel {
-  background: #fffef9;
+  background: #fafcfe;
   border: 1px solid var(--line);
   padding: 26px 31px 19px;
 }
@@ -405,7 +405,7 @@ select {
   fill: var(--muted);
 }
 .grid-line {
-  stroke: #dedfd6;
+  stroke: #c9d9ec;
   stroke-dasharray: 3 5;
   stroke-width: 1;
 }
@@ -454,21 +454,21 @@ select {
   max-width: 900px;
 }
 .soft-section {
-  background: #eeeee5;
-  border-block: 1px solid #e0e1d6;
+  background: #dce9f7;
+  border-block: 1px solid #c9daee;
 }
 .placeholder {
   display: flex;
   gap: 23px;
   align-items: flex-start;
-  border: 1px dashed #a9ae9f;
+  border: 1px dashed #8ba5c2;
   padding: 31px;
   background: transparent;
 }
 .placeholder-symbol {
   font-family: Georgia, serif;
   font-size: 34px;
-  color: #88907f;
+  color: #6585aa;
   line-height: 1.2;
 }
 .placeholder .eyebrow {
@@ -488,14 +488,14 @@ select {
 }
 .dark-section {
   background: var(--green);
-  color: #f4f2e8;
+  color: #e2edfa;
 }
 .chapter.light {
-  color: #bdcbbf;
+  color: #afc3d9;
 }
 .chapter.light > span {
-  border-color: #657e70;
-  color: #e2af8e;
+  border-color: #4b6f98;
+  color: #9fd0ff;
 }
 .reveal {
   display: grid;
@@ -504,10 +504,10 @@ select {
   align-items: center;
 }
 .dark-section h2 em {
-  color: #e0b18f;
+  color: #9fd0ff;
 }
 .reveal p {
-  color: #d4ddd4;
+  color: #cbd8e6;
   max-width: 530px;
   margin-top: 22px;
 }
@@ -516,11 +516,11 @@ select {
   font-size: 12px;
   margin-top: 20px;
   text-decoration: none;
-  border-bottom: 1px solid #7c9884;
+  border-bottom: 1px solid #6087b4;
   padding-bottom: 6px;
 }
 .reveal-stat {
-  border-left: 1px solid #577361;
+  border-left: 1px solid #3f628b;
   padding-left: 55px;
 }
 .reveal-stat > strong {
@@ -541,13 +541,13 @@ select {
   line-height: 1.5;
 }
 .reveal-stat .small {
-  color: #b8c8bc;
+  color: #a9bed7;
 }
 .reveal-note {
   display: grid;
   grid-template-columns: 1fr 1.4fr;
   gap: 40px;
-  border-block: 1px solid #577361;
+  border-block: 1px solid #3f628b;
   padding-block: 24px;
   margin-block: 43px 30px;
 }
@@ -558,21 +558,21 @@ select {
 }
 .reveal-note p {
   font-size: 13px;
-  color: #c9d4ca;
+  color: #becddf;
 }
 .dark-section .placeholder {
-  border-color: #6f8677;
+  border-color: #5378a2;
 }
 .dark-section .placeholder .eyebrow,
 .dark-section .placeholder p {
-  color: #bdcdbf;
+  color: #afc4db;
 }
 .dark-section .placeholder-symbol {
-  color: #b4c3b5;
+  color: #a4bad3;
 }
 .employer-detail {
   margin-top: 27px;
-  border-block: 1px solid #577361;
+  border-block: 1px solid #3f628b;
   padding-block: 17px;
 }
 .employer-detail summary {
@@ -580,18 +580,18 @@ select {
 }
 .employer-detail p {
   font-size: 13px;
-  color: #c9d4ca;
+  color: #becddf;
   margin-block: 15px;
 }
 .employer-detail input {
-  background: #1b3328;
-  border: 1px solid #718577;
+  background: #12263c;
+  border: 1px solid #5578a1;
   color: white;
   width: min(100%, 440px);
   padding: 13px;
 }
 .employer-detail input::placeholder {
-  color: #a5baa9;
+  color: #92aecd;
 }
 .search-label {
   display: block;
@@ -599,7 +599,7 @@ select {
   font-size: 12px;
 }
 .employer-detail .small {
-  color: #bacbbb;
+  color: #abc1da;
 }
 .table-scroll {
   overflow-x: auto;
@@ -639,11 +639,11 @@ table caption {
   color: var(--muted);
 }
 .dark-section table caption {
-  color: #c9d4ca;
+  color: #becddf;
 }
 .dark-section th,
 .dark-section td {
-  border-color: #4d6857;
+  border-color: #37587e;
 }
 .dark-section tbody th {
   font-size: 10px;
@@ -719,7 +719,7 @@ table caption {
   margin-bottom: 0;
 }
 .sources-section {
-  background: #eeeee5;
+  background: #dce9f7;
   border-block: 1px solid var(--line);
 }
 .sources-heading {
@@ -741,14 +741,14 @@ table caption {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 0;
-  border-top: 1px solid #b6bcae;
-  border-left: 1px solid #b6bcae;
+  border-top: 1px solid #9db3cd;
+  border-left: 1px solid #9db3cd;
 }
 .source-card {
   padding: 23px;
   text-decoration: none;
-  border-right: 1px solid #b6bcae;
-  border-bottom: 1px solid #b6bcae;
+  border-right: 1px solid #9db3cd;
+  border-bottom: 1px solid #9db3cd;
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -772,18 +772,18 @@ table caption {
 }
 .source-status {
   font-size: 10px;
-  color: #7c492e;
+  color: #1d4f8c;
   margin-top: auto;
   line-height: 1.5;
 }
 .source-status.available {
-  color: #365c48;
+  color: #214671;
 }
 .source-card:hover {
-  background: #e4e7db;
+  background: #cfe0f3;
 }
 .method-detail {
-  border-bottom: 1px solid #b6bcae;
+  border-bottom: 1px solid #9db3cd;
   padding-block: 23px;
 }
 .method-detail:first-of-type {
@@ -808,7 +808,7 @@ summary span {
   color: var(--muted);
 }
 .dark-section summary span {
-  color: #c9d4ca;
+  color: #becddf;
 }
 .method-detail ul {
   font-size: 13px;
@@ -1099,7 +1099,7 @@ footer p {
   }
   .reveal-stat {
     border-left: 0;
-    border-top: 1px solid #577361;
+    border-top: 1px solid #3f628b;
     padding: 25px 0 0;
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -1213,12 +1213,12 @@ footer p {
   }
   .dark-section {
     background: white;
-    color: #222;
+    color: #0f2236;
   }
   .dark-section p,
   .dark-section h2 em,
   .dark-section .small {
-    color: #333;
+    color: #1a2f47;
   }
   .sources-section,
   .soft-section {

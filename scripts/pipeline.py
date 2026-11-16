@@ -11,10 +11,11 @@ import openpyxl
 import pdfplumber
 
 try:
-    from . import uscis, ice
+    from . import uscis, ice, wages
 except ImportError:  # Direct `python scripts/pipeline.py` invocation.
     import uscis
     import ice
+    import wages
 
 ROOT = Path(__file__).resolve().parents[1]
 RAW = ROOT / 'data/raw'
@@ -178,8 +179,8 @@ def validate(datasets):
     }
     checks = []
     for name, rows in datasets.items():
-        if name.startswith(uscis.PREFIX):
-            continue  # The primary-source module validates these before export.
+        if name.startswith(uscis.PREFIX) or name == wages.OUTPUT:
+            continue  # The primary-source modules validate these before export.
         require(rows, f'Empty dataset: {name}')
         identifiers = [tuple(r[k] for k in keys[name]) for r in rows]
         require(len(identifiers) == len(set(identifiers)), f'Duplicate keys: {name}')
@@ -224,7 +225,8 @@ def main():
     required = {'open_doors_enrollment.xlsx', 'open_doors_academic_level.xlsx', 'open_doors_fields.xlsx', 'nfap_fy2025.pdf', uscis.FILE, ice.FILE}
     require(required <= downloaded, f'Required originals unavailable: {sorted(required - downloaded)}; see manifest.json')
     for record in manifest:
-        if record['status'] in {'downloaded', 'provided_local'}:
+        present = (RAW / record['file']).is_file()
+        if record['status'] in {'downloaded', 'provided_local'} or (record['status'] == 'provided_local_untracked' and present):
             require(hashlib.sha256((RAW / record['file']).read_bytes()).hexdigest() == record['sha256'],
                     f'Original checksum mismatch: {record["file"]}')
     enrolled = enrollment()
@@ -254,10 +256,17 @@ def main():
             writer = csv.DictWriter(file, fieldnames=rows[0].keys())
             writer.writeheader()
             writer.writerows(rows)
-    report = dict(status='passed_with_source_limitations', checks=checks,
-                  datasets={name: {'rows': len(rows), 'columns': list(rows[0])} for name, rows in datasets.items()},
-                  unavailable={
-                      'wage_comparison.csv': 'BLS and DOL downloads returned HTTP 403. Fru employer-level summaries do not supply a matched occupational sample.'},
+    # The ~420 MB LCA originals are untracked. Without them, keep only the exact output of the last full run.
+    if all((RAW / name).is_file() for name in wages.LCA_FILES.values()):
+        wage_rows, wage_report = wages.build(RAW)
+        wage_report = wages.write(OUT, wage_rows, wage_report)
+        checks.append(f'Wages: {wage_report["unique_cases"]:,} unique FY2025 LCA cases; exclusion waterfall conserves every case; BLS statuses never become values')
+    else:
+        wage_rows, wage_report = wages.verify_committed(OUT)
+        checks.append('Wages: LCA originals not present; committed wage_comparison.csv verified against its recorded SHA-256')
+    report_datasets = {name: {'rows': len(rows), 'columns': list(rows[0])} for name, rows in datasets.items()}
+    report_datasets[wages.OUTPUT] = {'rows': len(wage_rows), 'columns': list(wage_rows[0])}
+    report = dict(status='passed_with_source_limitations', checks=checks, datasets=report_datasets, unavailable={},
                   warnings=[
                       'IIE 1994/95 OPT counts differ: enrollment workbook 13,208; academic-level workbook 13,209. Both original values retained; opt_growth uses enrollment.',
                       'The historical NFAP extracts remain separate. The D3 distribution uses the complete supplied USCIS FY2025 export.',
@@ -266,6 +275,7 @@ def main():
                       'USCIS initial approvals total 114,804 versus NFAP 114,806: difference -2, unresolved. No adjustment applied.',
                       f'USCIS named industries total 112,589 versus NFAP {industry_total:,} (-10); 2,215 approvals have missing industry codes. Missing-industry records explain most but not exactly all of NFAP’s 2,207 gap.',
                       'Fru HTML is archived as a reference, not ingested into wage comparisons.',
+                      'Wage comparison: offered LCA wages (FY2025 determinations) versus BLS May 2025 national medians. Different populations and periods; descriptive only. See wage_validation.json.',
                       'Source reporting periods differ: IIE academic years, ICE calendar 2024, USCIS/NFAP fiscal 2025. Calendar 2024 and FY2025 overlap in Oct–Dec 2024; these are not sequential student cohorts.',
                       ice.COUNTING_NOTE, ice.IDENTITY_LIMIT, ice.COMPARISON,
                       'ICE covers only its top-200 list. Eleven STEM OPT cells are blank, not zero. One employer name on page 4 is visibly clipped and retained without expansion.',

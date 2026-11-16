@@ -21,7 +21,8 @@
     "ICE/USCIS: only unique normalized full-name matches without prefix-scope conflicts accepted; all other candidates documented",
     "USCIS: UTF-16 tab schema, all 62,415 sequential records, FY2025 and strict integer counts verified",
     "USCIS: every approval/denial category conserved through employer and industry aggregation",
-    "USCIS: disjoint employer bins conserve named positive groups and initial approvals; unnamed approvals separately accounted for"
+    "USCIS: disjoint employer bins conserve named positive groups and initial approvals; unnamed approvals separately accounted for",
+    "Wages: 594,821 unique FY2025 LCA cases; exclusion waterfall conserves every case; BLS statuses never become values"
   ],
   "datasets": {
     "international_enrollment.csv": {
@@ -362,11 +363,35 @@
         "uscis_source_url",
         "interpretation"
       ]
+    },
+    "wage_comparison.csv": {
+      "rows": 46,
+      "columns": [
+        "soc_code",
+        "occupation",
+        "dol_eligible_cases",
+        "dol_median_offered_annual",
+        "dol_p25_offered_annual",
+        "dol_p75_offered_annual",
+        "dol_range_cases",
+        "dol_median_with_range_floor",
+        "dol_cases_with_range_floor",
+        "bls_status",
+        "bls_median_annual",
+        "bls_employment",
+        "difference_usd",
+        "difference_percent",
+        "dol_period",
+        "bls_reference",
+        "geography",
+        "dol_source_url",
+        "bls_source_file",
+        "bls_source_row",
+        "bls_source_url"
+      ]
     }
   },
-  "unavailable": {
-    "wage_comparison.csv": "BLS and DOL downloads returned HTTP 403. Fru employer-level summaries do not supply a matched occupational sample."
-  },
+  "unavailable": {},
   "warnings": [
     "IIE 1994/95 OPT counts differ: enrollment workbook 13,208; academic-level workbook 13,209. Both original values retained; opt_growth uses enrollment.",
     "The historical NFAP extracts remain separate. The D3 distribution uses the complete supplied USCIS FY2025 export.",
@@ -375,6 +400,7 @@
     "USCIS initial approvals total 114,804 versus NFAP 114,806: difference -2, unresolved. No adjustment applied.",
     "USCIS named industries total 112,589 versus NFAP 112,599 (-10); 2,215 approvals have missing industry codes. Missing-industry records explain most but not exactly all of NFAP\u2019s 2,207 gap.",
     "Fru HTML is archived as a reference, not ingested into wage comparisons.",
+    "Wage comparison: offered LCA wages (FY2025 determinations) versus BLS May 2025 national medians. Different populations and periods; descriptive only. See wage_validation.json.",
     "Source reporting periods differ: IIE academic years, ICE calendar 2024, USCIS/NFAP fiscal 2025. Calendar 2024 and FY2025 overlap in Oct\u2013Dec 2024; these are not sequential student cohorts.",
     "Source combined count retained independently; OPT and STEM OPT must not be added to reconstruct it. Students may be counted multiple times across programs.",
     "Name-based comparison only; ICE supplies no shared tax ID, address or corporate-scope crosswalk. Does not verify a legal-entity match.",

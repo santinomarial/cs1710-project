@@ -3,7 +3,7 @@ import EmployerTable from "./components/EmployerTable";
 import EmployerDistribution from "./components/EmployerDistribution";
 import IndustryChart from "./components/IndustryChart";
 import EmployerComparison from "./components/EmployerComparison";
-import WageProposal from "./components/WageProposal";
+import WageChart from "./components/WageChart";
 import OptEmployers from "./components/OptEmployers";
 import {
   distribution,
@@ -16,7 +16,11 @@ import {
   number,
   optUrl,
   validation,
+  wages,
 } from "./data";
+
+const wagePublished = wages.filter((d) => d.difference_percent !== null);
+const wageAbove = wagePublished.filter((d) => d.difference_percent > 0).length;
 
 function Chapter({ n, children, light = false }) {
   return (
@@ -62,9 +66,9 @@ const sourceLinks = [
   ["NFAP", "FY2025 H-1B petitions report", nfapUrl, "nfap_fy2025.pdf"],
   [
     "BLS",
-    "Occupational Outlook Handbook",
-    "https://www.bls.gov/ooh/",
-    "bls_ooh.html",
+    "OEWS May 2025 national wage estimates",
+    "https://www.bls.gov/oes/tables.htm",
+    "oesm25nat.zip",
   ],
   [
     "Salaries by Ibis",
@@ -74,7 +78,7 @@ const sourceLinks = [
   ],
   [
     "U.S. Department of Labor",
-    "FY2025 Q4 LCA disclosure",
+    "FY2025 LCA disclosure, Q1–Q4",
     "https://www.dol.gov/agencies/eta/foreign-labor/performance",
     "LCA_Disclosure_Data_FY2025_Q4.xlsx",
   ],
@@ -115,9 +119,9 @@ export default function App() {
               OPPORTUNITY
             </div>
             <h1>
-              Beyond the
+              Uncovering the truth behind
               <br />
-              <em>usual names.</em>
+              <em>our International workforce</em>
             </h1>
             <p className="hero-question">
               Is H-1B sponsorship limited to a few major technology companies?
@@ -194,7 +198,7 @@ export default function App() {
         <section className="wrap section" id="growth">
           <Chapter n="01">FROM CAMPUS TO THE WORKFORCE</Chapter>
           <div className="section-intro">
-            <h2>OPT participation<br /><em>rose {growth.toFixed(1)}% in a year.</em></h2>
+            <h2>OPT participation<br /><em>rose {growth.toFixed(1)}% in a year</em></h2>
             <p>In {latest.academic_year}, Open Doors counted {number(latest.opt_students)} students on OPT within its total of {number(latest.total_international_students)} international students.</p>
           </div>
           <OptChart />
@@ -205,7 +209,7 @@ export default function App() {
           <div className="wrap">
             <Chapter n="02">WHERE OPT PARTICIPANTS WORK</Chapter>
             <div className="section-intro">
-              <h2>Companies and campuses.<br /><em>Both employ OPT participants.</em></h2>
+              <h2>Companies and campuses<br /><em>Both employ OPT participants</em></h2>
               <p>Amazon leads ICE’s calendar-2024 top-200 employer list, which also includes universities and other organizations.</p>
             </div>
             <OptEmployers />
@@ -218,7 +222,7 @@ export default function App() {
               THE PICTURE GETS BIGGER
             </Chapter>
             <div className="section-intro">
-              <h2>Small sponsors.<br /><em>Broad reach.</em></h2>
+              <h2>Small sponsors<br /><em>Broad reach</em></h2>
               <p>{distribution.employer_share_1_to_10_initial_approvals}% of the {number(distribution.employers_with_initial_approval)} named employer groups with initial approvals in FY2025 had ten or fewer.</p>
             </div>
             <EmployerDistribution />
@@ -229,7 +233,7 @@ export default function App() {
         <section className="wrap section" id="industries">
           <Chapter n="04">ACROSS THE ECONOMY</Chapter>
           <div className="section-intro">
-            <h2>Sponsorship spans<br /><em>20 industry sectors.</em></h2>
+            <h2>Sponsorship spans<br /><em>20 industry sectors</em></h2>
             <p>Professional, scientific and technical services lead FY2025 initial approvals; education, manufacturing and health care also have a substantial presence.</p>
           </div>
           <IndustryChart />
@@ -239,7 +243,7 @@ export default function App() {
           <div className="wrap">
             <Chapter n="05">TWO DATASETS, ONE EMPLOYER LENS</Chapter>
             <div className="section-intro">
-              <h2>Shared names.<br /><em>Different measures.</em></h2>
+              <h2>Shared names<br /><em>Different measures</em></h2>
               <p>For 47 conservatively matched names, compare calendar-2024 OPT/STEM OPT participation with FY2025 initial H-1B approvals.</p>
             </div>
             <EmployerComparison />
@@ -247,21 +251,21 @@ export default function App() {
         </section>
 
         <section className="wrap section" id="wages">
-          <Chapter n="06">WHAT THE WAGE DATA COULD SAY</Chapter>
+          <Chapter n="06">WHAT THE WAGE DATA SAY</Chapter>
           <div className="section-intro">
-            <h2>The wage question<br /><em>remains open.</em></h2>
-            <p>Comparing offered H-1B wages with occupational medians requires matched DOL/BLS data that are not yet available.</p>
+            <h2>Offered wages top the national median<br /><em>in {wageAbove} of {wagePublished.length} occupations</em></h2>
+            <p>Software developers, the largest group, sit within 3% of the BLS median. The largest shortfalls are in life sciences, architecture and school teaching. These are offered wages compared with all U.S. workers, not pay premiums.</p>
           </div>
-          <WageProposal />
+          <WageChart />
         </section>
 
         <section className="wrap section conclusion" id="implications">
           <Chapter n="07">IMPLICATIONS FOR POLICY</Chapter>
           <div className="section-intro">
             <h2>
-              See the breadth.
+              See the breadth
               <br />
-              <em>Respect the limits.</em>
+              <em>Respect the limits</em>
             </h2>
             <div>
               <p>OPT and H-1B policy discussions should account for employers across sectors, including universities, hospitals and manufacturers.</p>
@@ -277,7 +281,7 @@ export default function App() {
           <div className="wrap">
             <Chapter n="08">DATA SOURCES & METHODOLOGY</Chapter>
             <div className="sources-heading">
-              <h2>Open to inspection.</h2>
+              <h2>Open to inspection</h2>
               <p>
                 Prototype 3 · Source retrieval attempted October 25, 2026.
                 <br />
@@ -287,7 +291,7 @@ export default function App() {
             <div className="sources-grid">
               {sourceLinks.map(([publisher, title, url, file]) => {
                 const record = manifest.find((d) => d.file === file);
-                const available = ["downloaded", "provided_local"].includes(record?.status);
+                const available = ["downloaded", "provided_local", "provided_local_untracked"].includes(record?.status);
                 return (
                   <a className="source-card" key={file} href={url}>
                     <div>
@@ -366,8 +370,8 @@ export default function App() {
               <p>
                 <b>A foundation for further exploration.</b> The OPT trend and
                 FY2025 H-1B employer distribution chart are implemented using
-                processed source data, alongside the industry ranking and employer comparison.
-                The wage comparison remains a proposed design awaiting matched DOL/BLS inputs.
+                processed source data, alongside the industry ranking, employer comparison and
+                a DOL/BLS wage comparison for occupations with at least 1,000 eligible filings.
               </p>
             </div>
           </div>

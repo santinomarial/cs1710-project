@@ -49,7 +49,7 @@ export default function IndustryChart() {
     </div>
     <div className="viz-split">
       <div className="plot-card" ref={ref}>
-        <div className="plot-heading"><h3 id="industry-title">Professional services lead; education follows.</h3><span>{rows.length} of 20 sectors</span></div>
+        <div className="plot-heading"><h3 id="industry-title">Professional services lead; education follows</h3><span>{rows.length} of 20 sectors</span></div>
         <p className="interaction-hint">Hover or focus to preview. Click or Enter to pin a sector.</p>
         {rows.length ? <svg className="industry-chart evidence-chart" viewBox={`0 0 ${width} ${plotBottom + 70}`} role="group" aria-label={`Industry ranked bars: ${label}`}>
           {x.ticks(mobile ? 3 : 4).map(t => <g key={t} aria-hidden="true"><line className="viz-grid" x1={x(t)} x2={x(t)} y1="20" y2={plotBottom} /><text x={x(t)} y={plotBottom + 24} textAnchor="middle">{mode === "count" ? (t ? `${t / 1000}k` : "0") : `${t}%`}</text></g>)}
@@ -66,7 +66,7 @@ export default function IndustryChart() {
             </g>;
           })}
           <text x={width / 2} y={plotBottom + 55} textAnchor="middle" className="axis-caption">{label}</text>
-        </svg> : <div className="empty-state"><h4>No industry matches “{query}”.</h4><button onClick={reset}>Reset industry filters</button></div>}
+        </svg> : <div className="empty-state"><h4>No industry matches “{query}”</h4><button onClick={reset}>Reset industry filters</button></div>}
         {hovered !== null && active && <Tooltip><strong>{active.industry}</strong><span>{number(active.initial_approvals)} initial approvals · {nationalShare(active, data).toFixed(1)}% nationally</span><span>NAICS {active.naics_code} · FY2025 · petitions, not unique workers</span></Tooltip>}
         <button className="quiet-button" onClick={() => setAll(!all)} aria-pressed={all}>{all ? "Show top 10" : "View all 20 sectors"} {all ? "−" : "+"}</button>
       </div>

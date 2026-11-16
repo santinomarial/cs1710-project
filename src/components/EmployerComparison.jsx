@@ -52,7 +52,7 @@ export default function EmployerComparison() {
     </details>
     <div className="viz-split comparison-split">
       <div className="plot-card" ref={ref}>
-        <div className="plot-heading"><h3 id="comparison-title">Participation and approvals vary by employer.</h3><span>47 accepted name pairs</span></div>
+        <div className="plot-heading"><h3 id="comparison-title">Participation and approvals vary by employer</h3><span>47 accepted name pairs</span></div>
         <p className="plot-unit">FY2025 initial H-1B approvals <span>(petitions)</span></p>
         {plotted.length ? <svg className="comparison-chart evidence-chart" viewBox={`0 0 ${width} ${height}`} role="group" aria-label={`Employer comparison: CY2024 ${axisLabel} versus FY2025 initial H-1B approvals`}>
           {y.ticks(narrow ? 3 : 6).map(t => <g key={t} aria-hidden="true"><line className="viz-grid" x1={x(0)} x2={x.range()[1]} y1={y(t)} y2={y(t)} /><text x="32" y={y(t) + 4} textAnchor="end">{t}</text></g>)}
@@ -68,7 +68,7 @@ export default function EmployerComparison() {
           </g>)}
           {active && active[metric] !== null && !narrow && <text className="point-label" x={Math.min(width - 10, x(active[metric]) + 13)} y={y(active.h1b_initial_approvals) - 15} textAnchor={x(active[metric]) > width * .62 ? "end" : "start"}>{active.employer_name}</text>}
           <text className="axis-caption" x={width / 2} y={height - 9} textAnchor="middle">CY2024 · {narrow ? `${metrics[metric]} participation` : axisLabel}</text>
-        </svg> : <div className="empty-state"><h4>No plottable pairs in this view.</h4><p>Try another name, match type or participation measure.</p><button onClick={reset}>Reset comparison filters</button></div>}
+        </svg> : <div className="empty-state"><h4>No plottable pairs in this view</h4><p>Try another name, match type or participation measure.</p><button onClick={reset}>Reset comparison filters</button></div>}
         {preview && <Tooltip><strong>{preview.employer_name}</strong><span>CY2024 {metrics[metric]}: {fmt(preview[metric])}</span><span>FY2025 initial approvals: {number(preview.h1b_initial_approvals)}</span><span>{MATCH_TYPES[preview.match_type].label} · name comparison only</span></Tooltip>}
         <p className="interaction-hint">Hover or focus to preview; click or Enter to pin. Closely spaced points? Choose a name below.</p>
         <label className="control-label point-picker">Select an employer<select value={active?.uscis_employer_group_id ?? ""} onChange={e => choose(e.target.value)}><option value="">Choose an accepted name</option>{filtered.slice().sort((a, b) => a.employer_name.localeCompare(b.employer_name)).map(d => <option key={d.uscis_employer_group_id} value={d.uscis_employer_group_id}>{d.employer_name}{d[metric] === null ? " — value not reported" : ""}</option>)}</select></label>
@@ -83,7 +83,7 @@ export default function EmployerComparison() {
           <details className="match-evidence"><summary>Inspect the name evidence <span>+</span></summary><dl><dt>ICE name</dt><dd>{active.employer_name}</dd><dt>USCIS name</dt><dd>{active.uscis_employer_name}</dd><dt>USCIS tax suffix</dt><dd>{active.uscis_tax_id_suffix} · partial identifier</dd></dl><p className="small">Unique normalized full name under the conservative rule. Name agreement does not verify legal identity.</p></details>
           <div className="detail-sources"><a href={`${active.source_url}#page=${active.source_page}`}>ICE p. {active.source_page}, row {active.source_table_row} ↗</a><a href={active.uscis_source_url}>USCIS source line(s) {active.uscis_source_lines} ↗</a></div>
           <button className="quiet-button" onClick={() => choose(null)}>Clear employer selection</button>
-        </> : <div className="empty-detail"><h3>Inspect a name.</h3><p>Choose a point or employer to see both source records, their periods and the matching evidence.</p></div>}
+        </> : <div className="empty-detail"><h3>Inspect a name</h3><p>Choose a point or employer to see both source records, their periods and the matching evidence.</p></div>}
       </aside>
     </div>
     <div className="context-band comparison-context"><div className="period-strip"><b>Overlapping periods, not a student cohort</b><div className="period-row"><span>ICE · Jan–Dec 2024</span><div className="period-track"><i className="ice-period" /></div></div><div className="period-row"><span>USCIS · Oct 2024–Sep 2025</span><div className="period-track"><i className="uscis-period" /></div></div><small>Shared months: October–December 2024</small></div><p><b>One selected subset.</b> These {overlap.length} names come from ICE’s top {matchAudit.length} list. They do not represent all employers. Unmatched names do not establish an absence of sponsorship.</p></div>

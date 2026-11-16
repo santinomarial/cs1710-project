@@ -11,6 +11,9 @@ import { parseIndustries, parseOverlap, parseOptEmployers } from "./chartData";
 import validation from "../data/processed/validation.json";
 import manifest from "../data/raw/manifest.json";
 import { parseEmployerDistribution } from "./distribution";
+import wageText from "../data/processed/wage_comparison.csv?raw";
+import wageReport from "../data/processed/wage_validation.json";
+import { parseWages } from "./wages";
 
 export const opt = csvParse(optText, (d) => ({
   ...d,
@@ -42,7 +45,8 @@ export const previous = opt.at(-2);
 export const growth = (latest.opt_students / previous.opt_students - 1) * 100;
 export const nfapUrl = employers[0].source_url;
 export const optUrl = latest.source_url;
-export { validation, manifest };
+export const wages = parseWages(wageText, wageReport.min_cases);
+export { validation, manifest, wageReport };
 
 // Vite bundles the same CSVs the pipeline writes. No hand-maintained public copy.
 const urls = import.meta.glob("../data/processed/*.csv", {

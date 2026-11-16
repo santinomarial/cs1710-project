@@ -39,7 +39,7 @@ export default function OptChart() {
   const { rows, x, y } = layout;
   const active = rows.find(d => d.start_year === activeYear) ?? rows.at(-1);
   return <div className="chart-panel">
-    <h3 className="chart-takeaway">OPT participation reached {number(opt.at(-1).opt_students)} in {opt.at(-1).academic_year}.</h3>
+    <h3 className="chart-takeaway">OPT participation reached {number(opt.at(-1).opt_students)} in {opt.at(-1).academic_year}</h3>
     <ChartMeta source="IIE Open Doors 2025" href={optUrl} period={`Academic years ${rows[0].academic_year}–${rows.at(-1).academic_year}`} unit="Students on OPT" />
     <div className="chart-toolbar"><span><span className="legend-dot" /> Students on OPT</span>
       <label>View <select value={start} onChange={e => { setStart(+e.target.value); setActiveYear(null); }}><option value={2005}>2005/06–2024/25</option><option value={1979}>Full OPT history</option></select></label>

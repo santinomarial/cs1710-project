@@ -1,0 +1,66 @@
+{
+  "status": "passed",
+  "grain": "One certified H-1B LCA case, equally weighted; not petitions, hires, workers or observed pay",
+  "dol_period": "FY2025 determinations (2024-10-01 to 2025-09-30)",
+  "bls_reference": "May 2025 OEWS national estimates",
+  "min_cases": 1000,
+  "quarters": {
+    "LCA_Disclosure_Data_FY2025_Q1.xlsx": {
+      "rows": 107414,
+      "first_decision": "2024-10-01",
+      "last_decision": "2024-12-31"
+    },
+    "LCA_Disclosure_Data_FY2025_Q2.xlsx": {
+      "rows": 132133,
+      "first_decision": "2025-01-01",
+      "last_decision": "2025-03-31"
+    },
+    "LCA_Disclosure_Data_FY2025_Q3.xlsx": {
+      "rows": 238425,
+      "first_decision": "2025-04-01",
+      "last_decision": "2025-06-30"
+    },
+    "LCA_Disclosure_Data_FY2025_Q4.xlsx": {
+      "rows": 118580,
+      "first_decision": "2025-07-01",
+      "last_decision": "2025-09-30"
+    }
+  },
+  "source_records": 596552,
+  "duplicate_case_records_removed": 1731,
+  "unique_cases": 594821,
+  "waterfall": {
+    "not_h1b": 14198,
+    "not_certified": 42827,
+    "part_time": 9592,
+    "non_annual_unit": 27784,
+    "wage_range": 162321,
+    "invalid_wage": 0,
+    "invalid_soc": 3,
+    "eligible": 338096
+  },
+  "eligible_occupations": 433,
+  "shown_occupations": 46,
+  "shown_cases": 297408,
+  "shown_share_of_eligible_percent": 88.0,
+  "bls_status_counts": {
+    "published": 46
+  },
+  "rules": [
+    "VISA_CLASS = H-1B",
+    "CASE_STATUS = Certified (Certified - Withdrawn excluded)",
+    "FULL_TIME_POSITION = Y",
+    "WAGE_UNIT_OF_PAY = Year; other units are not annualized",
+    "Single offered value only; ranges excluded from the primary median and counted. Sensitivity median adds ranges at their lower bound (never a midpoint).",
+    "SOC = first six digits of the O*NET-SOC code, matched exactly to BLS detailed SOC 2018 occupations",
+    "Displayed occupations: at least 1,000 eligible cases (declared before computing comparisons)",
+    "BLS # (top-coded) and * (unavailable) are statuses: no value, connector or difference"
+  ],
+  "limitations": [
+    "Offered LCA wages are employer attestations, not observed earnings, and many LCAs never support a petition.",
+    "BLS medians cover all U.S. workers in the occupation, at all experience levels; H-1B filings concentrate in particular metros, employers and education levels.",
+    "DOL fiscal-year determinations and the May 2025 BLS reference date are different periods.",
+    "Differences are descriptive; they do not establish a premium, underpayment or causal effect."
+  ],
+  "output_sha256": "9b2495b43533abd1602b2d2962147746a3a8a503694ab3d27147dc2ca70e9be6"
+}
