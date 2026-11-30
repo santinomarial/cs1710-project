@@ -1,0 +1,380 @@
+{
+  "source": "https://github.com/Institute-for-Progress/OPT-observatory",
+  "archive_sha256": "a311472c263803e65acced6ffdc87872d2bf66a8667ff5ac2ae886dfd539b273",
+  "years": [
+    {
+      "fiscal_year": 2006,
+      "monthly_counts": [
+        67636,
+        65760,
+        68768,
+        70726,
+        66607,
+        63770,
+        63383,
+        67902,
+        65266,
+        62722,
+        60867,
+        57002
+      ],
+      "distinct_people": 121182,
+      "excluded_rows": {
+        "reversed": 2122,
+        "incomplete": 1
+      }
+    },
+    {
+      "fiscal_year": 2007,
+      "monthly_counts": [
+        68462,
+        66617,
+        70094,
+        74178,
+        70893,
+        67956,
+        67426,
+        71896,
+        72650,
+        75036,
+        70737,
+        66587
+      ],
+      "distinct_people": 130688,
+      "excluded_rows": {
+        "reversed": 1768,
+        "incomplete": 8
+      }
+    },
+    {
+      "fiscal_year": 2008,
+      "monthly_counts": [
+        69743,
+        67911,
+        71435,
+        76504,
+        73913,
+        71889,
+        71373,
+        74121,
+        75183,
+        77724,
+        75330,
+        75531
+      ],
+      "distinct_people": 134257,
+      "excluded_rows": {
+        "reversed": 1741,
+        "incomplete": 23
+      }
+    },
+    {
+      "fiscal_year": 2009,
+      "monthly_counts": [
+        71136,
+        68873,
+        71025,
+        74996,
+        74917,
+        72723,
+        72534,
+        75646,
+        80760,
+        87580,
+        85622,
+        84766
+      ],
+      "distinct_people": 134605,
+      "excluded_rows": {
+        "reversed": 1915,
+        "incomplete": 57
+      }
+    },
+    {
+      "fiscal_year": 2010,
+      "monthly_counts": [
+        59033,
+        57947,
+        59746,
+        65625,
+        70841,
+        68969,
+        69350,
+        73395,
+        79402,
+        88659,
+        88432,
+        88697
+      ],
+      "distinct_people": 128046,
+      "excluded_rows": {
+        "reversed": 2063,
+        "incomplete": 114
+      }
+    },
+    {
+      "fiscal_year": 2011,
+      "monthly_counts": [
+        68076,
+        67352,
+        69008,
+        75088,
+        79534,
+        78290,
+        79124,
+        84254,
+        92469,
+        103056,
+        102553,
+        103951
+      ],
+      "distinct_people": 143377,
+      "excluded_rows": {
+        "reversed": 1753,
+        "incomplete": 138
+      }
+    },
+    {
+      "fiscal_year": 2012,
+      "monthly_counts": [
+        78009,
+        77235,
+        79256,
+        87107,
+        92691,
+        89816,
+        90301,
+        97107,
+        107886,
+        119383,
+        116202,
+        115896
+      ],
+      "distinct_people": 160002,
+      "excluded_rows": {
+        "reversed": 1166,
+        "incomplete": 177
+      }
+    },
+    {
+      "fiscal_year": 2013,
+      "monthly_counts": [
+        101070,
+        99148,
+        99980,
+        105751,
+        109594,
+        105872,
+        105761,
+        112038,
+        122242,
+        134259,
+        129557,
+        129075
+      ],
+      "distinct_people": 189338,
+      "excluded_rows": {
+        "reversed": 892,
+        "incomplete": 223
+      }
+    },
+    {
+      "fiscal_year": 2014,
+      "monthly_counts": [
+        114962,
+        113009,
+        112641,
+        117126,
+        120741,
+        117135,
+        117272,
+        123185,
+        135135,
+        144202,
+        140786,
+        142511
+      ],
+      "distinct_people": 211541,
+      "excluded_rows": {
+        "incomplete": 219,
+        "reversed": 770
+      }
+    },
+    {
+      "fiscal_year": 2015,
+      "monthly_counts": [
+        127384,
+        125050,
+        124471,
+        130775,
+        137276,
+        132570,
+        132571,
+        138553,
+        155226,
+        170466,
+        165344,
+        167048
+      ],
+      "distinct_people": 244239,
+      "excluded_rows": {
+        "incomplete": 516,
+        "reversed": 798
+      }
+    },
+    {
+      "fiscal_year": 2016,
+      "monthly_counts": [
+        154429,
+        135546,
+        134892,
+        142484,
+        153547,
+        151841,
+        153233,
+        160958,
+        179292,
+        198626,
+        194566,
+        196359
+      ],
+      "distinct_people": 288444,
+      "excluded_rows": {
+        "incomplete": 521,
+        "reversed": 874
+      }
+    },
+    {
+      "fiscal_year": 2017,
+      "monthly_counts": [
+        184883,
+        164942,
+        164748,
+        173852,
+        191493,
+        189086,
+        188746,
+        196210,
+        212588,
+        232134,
+        227847,
+        228193
+      ],
+      "distinct_people": 330359,
+      "excluded_rows": {
+        "incomplete": 546,
+        "reversed": 936
+      }
+    },
+    {
+      "fiscal_year": 2018,
+      "monthly_counts": [
+        220966,
+        197472,
+        195173,
+        198899,
+        206511,
+        203388,
+        205556,
+        211625,
+        229136,
+        248207,
+        237539,
+        233551
+      ],
+      "distinct_people": 348969,
+      "excluded_rows": {
+        "incomplete": 470,
+        "reversed": 1048
+      }
+    },
+    {
+      "fiscal_year": 2019,
+      "monthly_counts": [
+        224736,
+        205272,
+        201858,
+        207077,
+        214519,
+        206886,
+        206857,
+        208528,
+        211835,
+        233559,
+        237747,
+        238480
+      ],
+      "distinct_people": 354924,
+      "excluded_rows": {
+        "reversed": 1395,
+        "incomplete": 259
+      }
+    },
+    {
+      "fiscal_year": 2020,
+      "monthly_counts": [
+        230315,
+        193935,
+        192204,
+        198928,
+        208417,
+        199767,
+        199047,
+        203860,
+        220949,
+        240367,
+        222689,
+        219708
+      ],
+      "distinct_people": 349363,
+      "excluded_rows": {
+        "reversed": 1401,
+        "incomplete": 181
+      }
+    },
+    {
+      "fiscal_year": 2021,
+      "monthly_counts": [
+        209394,
+        175735,
+        173065,
+        174139,
+        175410,
+        174118,
+        174306,
+        179204,
+        191334,
+        202444,
+        194332,
+        196684
+      ],
+      "distinct_people": 314352,
+      "excluded_rows": {
+        "reversed": 996,
+        "incomplete": 131
+      }
+    },
+    {
+      "fiscal_year": 2022,
+      "monthly_counts": [
+        190549,
+        162862,
+        163231,
+        171852,
+        178483,
+        174288,
+        170454,
+        178200,
+        194243,
+        212182,
+        211593,
+        209085
+      ],
+      "distinct_people": 302243,
+      "excluded_rows": {
+        "reversed": 774,
+        "incomplete": 36
+      }
+    }
+  ]
+}

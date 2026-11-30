@@ -34,7 +34,7 @@ for (const url of urls) {
 const scripts = (await Promise.all(paths.filter(p => p.endsWith('.js')).map(p => readFile(p, 'utf8')))).join('\n');
 const csvUrls = new Set([...scripts.matchAll(/\/cs1710-project\/assets\/[A-Za-z0-9_.-]+\.csv/g)].map(m => m[0]));
 const expected = (await readdir('data/processed')).filter(p => p.endsWith('.csv'));
-assert.equal(expected.length, 19, 'Review intentional changes to downloadable data');
+assert.equal(expected.length, 21, 'Review intentional changes to downloadable data');
 assert.equal(csvUrls.size, expected.length, 'Each CSV needs a base-prefixed download URL');
 assert.equal(paths.filter(p => p.endsWith('.csv')).length, expected.length);
 for (const name of expected) {

@@ -1,0 +1,52 @@
+fiscal_year,state,state_name,initial_approvals,employer_groups,national_share_percent,source_file,source_url
+2025,CA,California,21552,5077,18.77,Employer Information (1).csv,https://www.uscis.gov/tools/reports-and-studies/h-1b-employer-data-hub
+2025,TX,Texas,12618,3556,10.99,Employer Information (1).csv,https://www.uscis.gov/tools/reports-and-studies/h-1b-employer-data-hub
+2025,NY,New York,11436,3081,9.96,Employer Information (1).csv,https://www.uscis.gov/tools/reports-and-studies/h-1b-employer-data-hub
+2025,NJ,New Jersey,7729,1806,6.73,Employer Information (1).csv,https://www.uscis.gov/tools/reports-and-studies/h-1b-employer-data-hub
+2025,VA,Virginia,7581,965,6.6,Employer Information (1).csv,https://www.uscis.gov/tools/reports-and-studies/h-1b-employer-data-hub
+2025,IL,Illinois,5341,1418,4.65,Employer Information (1).csv,https://www.uscis.gov/tools/reports-and-studies/h-1b-employer-data-hub
+2025,MA,Massachusetts,4870,1324,4.24,Employer Information (1).csv,https://www.uscis.gov/tools/reports-and-studies/h-1b-employer-data-hub
+2025,FL,Florida,3933,1363,3.43,Employer Information (1).csv,https://www.uscis.gov/tools/reports-and-studies/h-1b-employer-data-hub
+2025,GA,Georgia,3441,1111,3.0,Employer Information (1).csv,https://www.uscis.gov/tools/reports-and-studies/h-1b-employer-data-hub
+2025,PA,Pennsylvania,3262,849,2.84,Employer Information (1).csv,https://www.uscis.gov/tools/reports-and-studies/h-1b-employer-data-hub
+2025,WA,Washington,2874,547,2.5,Employer Information (1).csv,https://www.uscis.gov/tools/reports-and-studies/h-1b-employer-data-hub
+2025,MI,Michigan,2825,869,2.46,Employer Information (1).csv,https://www.uscis.gov/tools/reports-and-studies/h-1b-employer-data-hub
+2025,NC,North Carolina,2814,653,2.45,Employer Information (1).csv,https://www.uscis.gov/tools/reports-and-studies/h-1b-employer-data-hub
+2025,MD,Maryland,2432,524,2.12,Employer Information (1).csv,https://www.uscis.gov/tools/reports-and-studies/h-1b-employer-data-hub
+2025,OH,Ohio,2172,618,1.89,Employer Information (1).csv,https://www.uscis.gov/tools/reports-and-studies/h-1b-employer-data-hub
+2025,AZ,Arizona,1821,427,1.59,Employer Information (1).csv,https://www.uscis.gov/tools/reports-and-studies/h-1b-employer-data-hub
+2025,TN,Tennessee,1534,343,1.34,Employer Information (1).csv,https://www.uscis.gov/tools/reports-and-studies/h-1b-employer-data-hub
+2025,MN,Minnesota,1361,382,1.19,Employer Information (1).csv,https://www.uscis.gov/tools/reports-and-studies/h-1b-employer-data-hub
+2025,MO,Missouri,1250,322,1.09,Employer Information (1).csv,https://www.uscis.gov/tools/reports-and-studies/h-1b-employer-data-hub
+2025,CT,Connecticut,1011,314,0.88,Employer Information (1).csv,https://www.uscis.gov/tools/reports-and-studies/h-1b-employer-data-hub
+2025,CO,Colorado,983,302,0.86,Employer Information (1).csv,https://www.uscis.gov/tools/reports-and-studies/h-1b-employer-data-hub
+2025,IN,Indiana,981,284,0.85,Employer Information (1).csv,https://www.uscis.gov/tools/reports-and-studies/h-1b-employer-data-hub
+2025,AR,Arkansas,844,110,0.74,Employer Information (1).csv,https://www.uscis.gov/tools/reports-and-studies/h-1b-employer-data-hub
+2025,WI,Wisconsin,759,236,0.66,Employer Information (1).csv,https://www.uscis.gov/tools/reports-and-studies/h-1b-employer-data-hub
+2025,DC,District of Columbia,546,242,0.48,Employer Information (1).csv,https://www.uscis.gov/tools/reports-and-studies/h-1b-employer-data-hub
+2025,SC,South Carolina,536,196,0.47,Employer Information (1).csv,https://www.uscis.gov/tools/reports-and-studies/h-1b-employer-data-hub
+2025,IA,Iowa,533,141,0.46,Employer Information (1).csv,https://www.uscis.gov/tools/reports-and-studies/h-1b-employer-data-hub
+2025,DE,Delaware,532,207,0.46,Employer Information (1).csv,https://www.uscis.gov/tools/reports-and-studies/h-1b-employer-data-hub
+2025,KS,Kansas,527,181,0.46,Employer Information (1).csv,https://www.uscis.gov/tools/reports-and-studies/h-1b-employer-data-hub
+2025,UT,Utah,517,225,0.45,Employer Information (1).csv,https://www.uscis.gov/tools/reports-and-studies/h-1b-employer-data-hub
+2025,LA,Louisiana,461,118,0.4,Employer Information (1).csv,https://www.uscis.gov/tools/reports-and-studies/h-1b-employer-data-hub
+2025,AL,Alabama,456,172,0.4,Employer Information (1).csv,https://www.uscis.gov/tools/reports-and-studies/h-1b-employer-data-hub
+2025,RI,Rhode Island,442,82,0.39,Employer Information (1).csv,https://www.uscis.gov/tools/reports-and-studies/h-1b-employer-data-hub
+2025,NE,Nebraska,440,133,0.38,Employer Information (1).csv,https://www.uscis.gov/tools/reports-and-studies/h-1b-employer-data-hub
+2025,OK,Oklahoma,403,145,0.35,Employer Information (1).csv,https://www.uscis.gov/tools/reports-and-studies/h-1b-employer-data-hub
+2025,OR,Oregon,394,167,0.34,Employer Information (1).csv,https://www.uscis.gov/tools/reports-and-studies/h-1b-employer-data-hub
+2025,NM,New Mexico,382,97,0.33,Employer Information (1).csv,https://www.uscis.gov/tools/reports-and-studies/h-1b-employer-data-hub
+2025,SD,South Dakota,348,53,0.3,Employer Information (1).csv,https://www.uscis.gov/tools/reports-and-studies/h-1b-employer-data-hub
+2025,ID,Idaho,345,45,0.3,Employer Information (1).csv,https://www.uscis.gov/tools/reports-and-studies/h-1b-employer-data-hub
+2025,KY,Kentucky,342,127,0.3,Employer Information (1).csv,https://www.uscis.gov/tools/reports-and-studies/h-1b-employer-data-hub
+2025,NV,Nevada,265,133,0.23,Employer Information (1).csv,https://www.uscis.gov/tools/reports-and-studies/h-1b-employer-data-hub
+2025,MS,Mississippi,225,66,0.2,Employer Information (1).csv,https://www.uscis.gov/tools/reports-and-studies/h-1b-employer-data-hub
+2025,WV,West Virginia,220,41,0.19,Employer Information (1).csv,https://www.uscis.gov/tools/reports-and-studies/h-1b-employer-data-hub
+2025,NH,New Hampshire,197,92,0.17,Employer Information (1).csv,https://www.uscis.gov/tools/reports-and-studies/h-1b-employer-data-hub
+2025,ND,North Dakota,183,64,0.16,Employer Information (1).csv,https://www.uscis.gov/tools/reports-and-studies/h-1b-employer-data-hub
+2025,WY,Wyoming,145,51,0.13,Employer Information (1).csv,https://www.uscis.gov/tools/reports-and-studies/h-1b-employer-data-hub
+2025,ME,Maine,130,42,0.11,Employer Information (1).csv,https://www.uscis.gov/tools/reports-and-studies/h-1b-employer-data-hub
+2025,AK,Alaska,129,38,0.11,Employer Information (1).csv,https://www.uscis.gov/tools/reports-and-studies/h-1b-employer-data-hub
+2025,VT,Vermont,103,31,0.09,Employer Information (1).csv,https://www.uscis.gov/tools/reports-and-studies/h-1b-employer-data-hub
+2025,MT,Montana,86,36,0.07,Employer Information (1).csv,https://www.uscis.gov/tools/reports-and-studies/h-1b-employer-data-hub
+2025,HI,Hawaii,85,35,0.07,Employer Information (1).csv,https://www.uscis.gov/tools/reports-and-studies/h-1b-employer-data-hub
