@@ -109,7 +109,7 @@ export default function FieldsChart() {
             onClick={() => setFocus(s.key)}><title>{label(s.key)}</title></path>)}
           {gapYears.length > 0 && <g className="fields-gap" aria-hidden="true">
             <rect x={x(gapYears[0] - .5)} y={m.top} width={x(gapYears.at(-1) + .5) - x(gapYears[0] - .5)} height={height - m.bottom - m.top}/>
-            <text x={x((gapYears[0] + gapYears.at(-1)) / 2)} y={m.top + 12} textAnchor="middle">Field counts leave out OPT</text>
+            <text x={x((gapYears[0] + gapYears.at(-1)) / 2)} y={m.top + 12} textAnchor="middle">OPT not included</text>
           </g>}
           {!mobile && series.map(s => {
             const [lo, hi] = s[last];
@@ -135,10 +135,10 @@ export default function FieldsChart() {
         <p className="fields-note">{since ? `Largest field since ${since}.` : `Rank in ${row.year}: #${1 + order.filter(f => row[f] > row[focus]).length} of ${order.length}.`} In {years[0]} it was {pct(share(first, focus))} of international students.</p>
       </aside>
     </div>
-    <details className="method-detail chart-notes"><summary>About this data <span>+</span></summary><div className="context-band">
+    <figcaption className="context-band">
       <p><b>Broad categories only.</b> Open Doors also publishes subfields; using them as well would double-count students.</p>
       <p><b>OPT coverage changes.</b> In most years, students on OPT are counted under their field, so the fields add up to the Open Doors total{gapRange && <>. For {gapRange[0]}–{gapRange[1]} (shaded), the field counts cover enrolled students only, so the dip in those years partly reflects reporting, not fewer students</>}. Totals for 2020/21–2022/23 include students enrolled online from abroad.</p>
-    </div></details>
+    </figcaption>
     <details className="viz-data"><summary>Field values <span>{order.length} fields × {years.length} years +</span></summary>
       <div className="table-scroll"><table><caption>International students by field, selected years</caption>
         <thead><tr><th>Field</th>{[0, 16, last].map(i => <th key={i}>{years[i]}</th>)}</tr></thead>
@@ -148,13 +148,6 @@ export default function FieldsChart() {
   </figure>;
 }
 
-// Each field's share of international students in the first and latest year, for the compact view.
-export const fieldShares = {
-  firstYear: table[0].year, latestYear: table[last].year, source: records[0].source_url,
-  rows: order.filter(f => !["Undeclared", "Intensive English", "Other Fields of Study"].includes(f))
-    .map(f => ({ field: f, label: label(f), first: share(table[0], f), latest: share(table[last], f), focus: f === mcs }))
-    .sort((a, b) => b.latest - a.latest),
-};
 export const fieldFacts = {
   first: table[0], latest: table[last], mcsShareFirst: share(table[0], mcs), mcsShareLatest: share(table[last], mcs), mcsLeaderSince: leaderSince(mcs),
 };

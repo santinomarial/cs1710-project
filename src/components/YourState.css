@@ -26,4 +26,3 @@
   .rank-strip-axis span:nth-child(2) {display:none;}
 }
 @media(prefers-reduced-motion:reduce){.rank-strip-track i{transition:none;}}
-.your-state-default {display:block;margin-bottom:4px;font:500 12px var(--mono);letter-spacing:.04em;text-transform:uppercase;color:var(--red);}

@@ -1,25 +1,13 @@
 import { useState } from "react";
 import { max, min, scaleLinear, scaleLog } from "d3";
-import { downloads, matchAudit, optEmployers, overlap, number } from "../data";
+import { downloads, optEmployers, overlap, number } from "../data";
 import { ChartMeta, useChartWidth } from "./ChartPrimitives";
 import { employerType, employerTypes } from "../employerTypes";
 import "./OptEmployers.css";
 
 const combined = row => row.total_opt_or_stem_opt_participants;
-// Why an ICE name has no H-1B match, in plain words (from the matching audit), so readers
-// meet the explanation where the question arises rather than in Part 3.
-const audit = new Map(matchAudit.map(d => [d.ice_employer_name, d]));
-const noMatchReason = name => {
-  const a = audit.get(name);
-  if (!a) return "We could not match this name to a USCIS employer.";
-  if (a.match_status === "unresolved_name_variants") return `ICE lists it only as “${name},” which resembles ${a.prefix_candidate_count} differently named USCIS employers, so we could not tell which one it is. It may well sponsor H-1B workers under those names.`;
-  if (a.match_status.startsWith("ambiguous")) return "Its name matches more than one USCIS employer, so we did not pick one. It may well sponsor H-1B workers.";
-  if (a.match_status === "source_name_truncated") return "ICE’s list cuts this name off, so we could not match it.";
-  return "No USCIS employer has a similar name. It may sponsor H-1B workers under a different legal name.";
-};
 const formatCount = count => count === null ? "Not reported" : number(count);
 const year = optEmployers[0].calendar_year;
-// Start on Arizona State University, the university the story follows, which also has a matched H-1B record.
 const initialRow = optEmployers.find(row => row.employer_name === "Arizona State University") ?? optEmployers[0];
 const csv = downloads.find(file => file.name === "opt_employers.csv");
 
@@ -96,13 +84,13 @@ export default function OptEmployers() {
             <h3>{selected.employer_name}</h3>
             <p className="ice-finder-position">Position {selected.source_order} of {optEmployers.length}</p>
             <p className="ice-finder-count"><strong>{formatCount(combined(selected))}</strong> combined participants</p>
-            <p className="ice-finder-breakdown">OPT {formatCount(selected.opt_participants)} · STEM OPT {formatCount(selected.stem_opt_participants)}{selected.opt_participants != null && selected.stem_opt_participants != null && selected.opt_participants + selected.stem_opt_participants > (combined(selected) ?? 0) ? <span className="ice-breakdown-note"> · ICE notes a student can be counted in both programs, so these add to more than the total.</span> : null}</p>
+            <p className="ice-finder-breakdown">OPT {formatCount(selected.opt_participants)} · STEM OPT {formatCount(selected.stem_opt_participants)}</p>
             {selected.name_note && <p className="ice-finder-note">{selected.name_note}</p>}
             <a className="ice-source-row" href={`${selected.source_url}#page=${selected.source_page}`}>
               ICE page {selected.source_page}, row {selected.source_table_row} ↗
             </a>
             {accepted ? <p className="ice-match-note"><a href={`#compare-${accepted.uscis_employer_group_id}`}>Compare this name with its FY2025 H-1B record →</a></p>
-              : <p className="ice-match-note"><b>Not matched to an H-1B record.</b> {noMatchReason(selected.employer_name)}</p>}
+              : <p className="ice-match-note">No accepted H-1B name match. Sponsorship under another name remains possible.</p>}
           </> : <>
             <p>{candidates.length ? `${candidates.length} names in the list. Choose one or keep typing.`
               : "No matching name in ICE’s published top 200. Other employers also hosted OPT participants."}</p>
@@ -132,21 +120,4 @@ export default function OptEmployers() {
       {csv && <a className="ice-source-row" href={csv.url} download={csv.name}>Download all {optEmployers.length} employer rows (CSV) ↓</a>}
     </details>
   </div>;
-}
-
-// The top 200 as 200 squares in ICE's rank order, coloured by kind, so the universities'
-// spread through the list shows at a glance.
-export function OptTypeGrid() {
-  const [hover, setHover] = useState(null);
-  return <figure className="ice-grid">
-    <ChartMeta source="ICE SEVIS by the Numbers" href={optEmployers[0].source_url} period={`Calendar ${year}`} unit="Employers, 1 square each, in rank order" />
-    <div className="ice-grid-cells" role="img" onPointerLeave={() => setHover(null)} aria-label={`ICE's top ${optEmployers.length} OPT employers in rank order: ${typeSummary.university.employers} universities, ${typeSummary.hospital.employers} hospitals and ${typeSummary.other.employers} companies and other organizations.`}>
-      {optEmployers.map(row => <i key={row.source_order} className={`ice-type-${employerType(row.employer_name)} ${hover === row ? "on" : ""}`} onPointerEnter={() => setHover(row)} />)}
-    </div>
-    <p className="ice-grid-read" aria-hidden="true">{hover ? <><b>#{hover.source_order} {hover.employer_name}</b> · {formatCount(combined(hover))} on OPT or STEM OPT</> : "Hover or tap a square to see the employer."}</p>
-    <figcaption className="ice-type-key">
-      {Object.entries(employerTypes).map(([type, label]) => <span key={type}><i className={`ice-type-${type}`} aria-hidden="true"/>{label} <b>{typeSummary[type].employers}</b></span>)}
-      <span>Read left to right, top to bottom: #1 to #{optEmployers.length}</span>
-    </figcaption>
-  </figure>;
 }

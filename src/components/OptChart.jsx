@@ -23,17 +23,18 @@ const percent = value => {
 
 export default function OptChart() {
   const [monthly, setMonthly] = useState(true);
-  const switcher = <div className="opt-period-switch opt-steps" role="group" aria-label="Show this chart by">
-    <span className="switch-label">Show this chart by</span>
-    <button aria-pressed={monthly} onClick={() => setMonthly(true)}>Month</button>
-    <button aria-pressed={!monthly} onClick={() => setMonthly(false)}>Academic year</button>
-  </div>;
-  return monthly ? <MonthlyOptChart switcher={switcher} /> : <AcademicOptChart switcher={switcher} />;
+  return <>
+    <div className="opt-period-switch opt-steps" role="group" aria-label="Reporting frequency">
+      <button aria-pressed={monthly} onClick={() => setMonthly(true)}>Monthly</button>
+      <button aria-pressed={!monthly} onClick={() => setMonthly(false)}>Academic year</button>
+    </div>
+    {monthly ? <MonthlyOptChart /> : <AcademicOptChart />}
+  </>;
 }
 
-function AcademicOptChart({ switcher }) {
+function AcademicOptChart() {
   const [start, setStart] = useState(2005);
-  const [annual, setAnnual] = useState(false);
+  const [annual, setAnnual] = useState(true);
   const [step, setStep] = useState(0);
   const [showTable, setShowTable] = useState(false);
   const [ref, width] = useChartWidth(840);
@@ -79,7 +80,6 @@ function AcademicOptChart({ switcher }) {
         <button key={item.key} aria-pressed={step === i} onClick={() => restart(i, start)}>{item.label}</button>)}</div>
       <h2>{title}</h2><p>{annual ? annualNarratives[step] : narratives[step]}</p>
     </header>
-    {switcher}
     <ChartMeta source="IIE Open Doors" href={optUrl} period={`Academic years ${first.academic_year}–${last.academic_year}`} unit="Students: OPT participants, enrolled, and the total" />
     <div className="opt-graphic" ref={ref}>
       <div className="opt-measure">

@@ -3,16 +3,16 @@ import "./ChapterNav.css";
 
 const groups = [
   ["Opening", [["opening", "Who sponsors?"]]],
-  ["Part 1 · The students", [["atlas", "Where they study"], ["fields", "What they study"], ["growth", "OPT growth"], ["opt-employers", "OPT employers"]]],
-  ["Part 2 · The sponsors", [["employers", "Employer distribution"], ["industries", "Industries"], ["geography", "Sponsor states"], ["comparison", "Employers on both lists"]]],
-  ["Part 3 · What it means", [["implications", "Policy implications"], ["sources", "Sources & methods"]]],
+  ["Students", [["atlas", "Where they study"], ["fields", "What they study"], ["growth", "OPT growth"], ["opt-employers", "OPT employers"]]],
+  ["Sponsorship", [["employers", "Employer distribution"], ["industries", "Industries"], ["geography", "Sponsor states"]]],
+  ["Matched names", [["employer-story", "Employer rankings"], ["comparison", "Compare employers"]]],
+  ["Interpretation", [["implications", "Policy implications"], ["sources", "Sources & methods"]]],
 ];
 
 const chapters = groups.flatMap(([, entries]) => entries);
 
 export default function ChapterNav() {
   const [active, setActive] = useState(chapters[0][0]);
-  const [inside, setInside] = useState(true);
   const [open, setOpen] = useState(false);
   const rail = useRef(null);
   const toggle = useRef(null);
@@ -26,8 +26,6 @@ export default function ChapterNav() {
       const boundary = rail.current.getBoundingClientRect().bottom + 20;
       const current = sections.findLast(section => section.getBoundingClientRect().top <= boundary);
       setActive(current?.id ?? chapters[0][0]);
-      // Top links light up only while their section is on screen, not across the next Part's opener.
-      setInside(Boolean(current) && current.getBoundingClientRect().bottom > boundary);
       const max = document.documentElement.scrollHeight - window.innerHeight;
       progress.current?.style.setProperty("--progress", max > 0 ? Math.min(1, window.scrollY / max) : 0);
     };
@@ -57,12 +55,7 @@ export default function ChapterNav() {
     document.addEventListener("focusin", outside);
     document.addEventListener("keydown", escape);
     window.addEventListener("hashchange", close);
-    // Scrolling the page away from the menu closes it, so it doesn't ride along over the story.
-    const startY = window.scrollY;
-    const scrolled = () => { if (Math.abs(window.scrollY - startY) > 60) close(); };
-    window.addEventListener("scroll", scrolled, { passive: true });
     return () => {
-      window.removeEventListener("scroll", scrolled);
       document.removeEventListener("pointerdown", outside);
       document.removeEventListener("focusin", outside);
       document.removeEventListener("keydown", escape);
@@ -77,7 +70,7 @@ export default function ChapterNav() {
       </a>
       <span className="rail-credit">Harvard CS1710</span>
       <nav className="quick-chapters" aria-label="Featured chapters">
-        {[["atlas", "Students"], ["employers", "Sponsors"], ["implications", "What it means"], ["sources", "Sources"]].map(([id, label]) => <a key={id} href={`#${id}`} aria-current={inside && active === id ? "location" : undefined}>{label}</a>)}
+        {[["growth", "OPT trends"], ["comparison", "Employer records"], ["sources", "Sources"]].map(([id, label]) => <a key={id} href={`#${id}`} aria-current={active === id ? "location" : undefined}>{label}</a>)}
       </nav>
       <button className="rail-toggle" ref={toggle} aria-expanded={open} aria-controls="chapter-menu" onClick={() => setOpen(!open)}>
         <span aria-hidden="true">{open ? "×" : "☰"}</span> Chapters <small>{chapters.findIndex(([id]) => id === active) + 1}/{chapters.length}</small>

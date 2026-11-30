@@ -30,9 +30,9 @@
 /* Arrival: kicker, number and sentence come in one after another. */
 .part-divider:not(.arrived) :is(.part-kicker,.part-figure,.part-text,.part-next) {opacity:0;transform:translateY(24px);}
 .part-divider :is(.part-kicker,.part-figure,.part-text,.part-next) {transition:opacity .8s ease,transform .9s cubic-bezier(.2,.7,.2,1);}
-.part-divider .part-figure {transition-delay:.06s;}
-.part-divider .part-text {transition-delay:.12s;}
-.part-divider .part-next {transition-delay:.35s;}
+.part-divider .part-figure {transition-delay:.12s;}
+.part-divider .part-text {transition-delay:.55s;}
+.part-divider .part-next {transition-delay:1.2s;}
 
 @media(max-width:720px){
   .part-inner {grid-template-columns:1fr;grid-template-areas:"kicker" "figure" "text";}

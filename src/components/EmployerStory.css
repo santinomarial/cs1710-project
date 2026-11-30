@@ -69,8 +69,3 @@
   .score-rank {font-size:20px;}.scoreboard strong {font-size:13px;}
 }
 @media(prefers-reduced-motion:reduce) {.scoreboard li,.score-name i {transition:none;}}
-.rank-why {margin-top:10px;font:400 14px/1.5 var(--sans);color:var(--muted);}
-.rank-why summary {cursor:pointer;font-weight:600;color:var(--ink);}
-.rank-why p {margin:6px 0 0;}
-.rank-why {margin-bottom:18px;}
-.rank-why[open] summary span,.section-methods[open] summary span {display:inline-block;transform:rotate(45deg);}

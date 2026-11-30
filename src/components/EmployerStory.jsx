@@ -49,12 +49,9 @@ export default function EmployerStory() {
       <header className="crossing-intro">
         <div>
         <div className="chapter">EMPLOYER RANKINGS</div>
-        <h2 id="rank-title">Among the {rows.length} employers on both lists, a university leads for OPT <em>and an IT firm for <span className="nobr">H-1B</span>.</em></h2>
+        <h2 id="rank-title">The biggest OPT employer is not <em>the biggest H-1B sponsor.</em></h2>
         </div>
-        <p>Among the {rows.length} employers found on both lists, <b>Arizona State University</b> has the most students on OPT, while <b>Infosys</b>, an India-based IT services company, has the most new H-1B approvals.</p>
-        <details className="rank-why"><summary>Why aren’t Amazon, Google or the University of California here? <span>+</span></summary>
-          <p>ICE lists them by short names, while USCIS files them under several legal names such as “Google LLC,” so a strict name match isn’t possible. For scale, Infosys ranks 30th among all H-1B sponsors; the largest, Amazon.com Services LLC, had 3,009 new approvals.</p>
-        </details>
+        <p>Among the {rows.length} matched names, <b>Arizona State University</b> leads in OPT participation and <b>Infosys</b> leads in H-1B approvals. The two lists rank employers very differently.</p>
       </header>
       <ChartMeta source="ICE / SEVIS and USCIS" href={selected.uscis_source_url} period="Calendar 2024 (OPT) · FY2025 (H-1B)" unit="Rank among the 47 matched employers" />
       <div className="crossing-tools" role="group" aria-label="Explore employer rankings">
@@ -86,7 +83,7 @@ export default function EmployerStory() {
             {rows.map(d => <option key={d.uscis_employer_group_id} value={d.uscis_employer_group_id}>{d.employer_name}</option>)}
           </select>
         </div>
-        <p aria-live="polite"><b>{number(selected[measures.opt.key])}</b> OPT / STEM OPT participants <span>·</span> <b>{number(selected[measures.h1b.key])}</b> new H-1B approvals</p>
+        <p aria-live="polite"><b>{number(selected[measures.opt.key])}</b> OPT / STEM OPT participants <span>·</span> <b>{number(selected[measures.h1b.key])}</b> initial H-1B approvals</p>
         <a href={`#compare-${selected.uscis_employer_group_id}`}>View source record ↗</a>
       </div>
       {view === "network" && <label className="align-control"><input type="checkbox" checked={aligned} onChange={e => setAligned(e.target.checked)}/> Align both ends by OPT rank</label>}

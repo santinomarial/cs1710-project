@@ -50,11 +50,3 @@ export const downloads = Object.entries(urls).map(([path, url]) => ({
   url,
 }));
 export const number = (value) => new Intl.NumberFormat("en-US").format(value);
-
-// The largest sponsors: more than 100 initial approvals each.
-const largeBins = employerDistribution.bins.filter(d => d.lower_bound > 100);
-export const largeSponsors = {
-  count: largeBins.reduce((sum, d) => sum + d.employer_count, 0),
-  employerShare: largeBins.reduce((sum, d) => sum + d.employer_share_percent, 0),
-  approvalShare: largeBins.reduce((sum, d) => sum + d.approval_share_percent, 0),
-};

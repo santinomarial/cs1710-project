@@ -14,8 +14,8 @@ export default function CoverGuess() {
       ask: <>In <Term k="fy">FY{total.fiscal_year}</Term>, <b>{number(total.population_employers)}</b> <Term k="employer">employers</Term> had at least one new H-1B petition approved. What share had <b>exactly one</b>?</>,
       answer: <><b>{number(single.employer_count)}</b> employers, {single.employer_share_percent.toFixed(1)}%, had exactly one. Most sponsors are small: one approved petition, not hundreds.</> },
     { key: "approvals", actual: single.approval_share_percent, start: 50,
-      ask: <>Those one-petition employers: what share of all <Term k="initial">new approvals</Term> did they account for?</>,
-      answer: <>Just {single.approval_share_percent.toFixed(1)}%. The other {(100 - single.approval_share_percent).toFixed(0)}% went to the {number(total.population_employers - single.employer_count)} employers that filed more than one.</> },
+      ask: <>Those {number(single.employer_count)} one-petition employers: what share of all <b>{number(total.population_initial_approvals)}</b> <Term k="initial">new approvals</Term> did they account for?</>,
+      answer: <>Just {single.approval_share_percent.toFixed(1)}%. Most approvals went to the much smaller group of larger sponsors.</> },
   ];
   const stage = guesses.groups == null ? 0 : guesses.approvals == null ? 1 : 2;
   // When a question is answered its button disappears, so move focus to what comes next.

@@ -26,32 +26,28 @@ const position = Object.fromEntries(Object.keys(value).map(key => {
 }));
 const rows = [
   ["students", `International students, ${latest.year}`, "IIE Open Doors"],
-  ["groups", "Employers with a new H-1B approval, FY2025", "USCIS"],
-  ["approvals", "New H-1B approvals, FY2025", "USCIS"],
+  ["groups", "Employer groups with an initial H-1B approval, FY2025", "USCIS"],
+  ["approvals", "Initial H-1B approvals, FY2025", "USCIS"],
 ];
 const ordinal = n => n + (n % 100 >= 11 && n % 100 <= 13 ? "th" : ["th", "st", "nd", "rd"][n % 10] || "th");
 
 // The closing question turned toward the reader: what does this look like where you live?
 export default function YourState() {
-  // Until the reader picks a state, show Michigan, home of the Ford plant in the story,
-  // so the strips are never an empty row of grey ticks.
-  const chosen = useSelectedState();
-  const code = chosen && names[chosen] ? chosen : "MI";
-  const isDefault = code !== chosen;
-  const has = true;
+  const code = useSelectedState();
+  const has = code && names[code];
   const change = has ? (latest.counts[code] - first.counts[code]) / first.counts[code] : 0;
   return <section className="your-state" aria-labelledby="your-state-title">
     <div className="your-state-head">
       <h3 id="your-state-title">What does this look like <em>where you live?</em></h3>
       <label className="control-label">Your state
-        <select value={chosen} onChange={e => setSelectedState(e.target.value)}>
+        <select value={code} onChange={e => setSelectedState(e.target.value)}>
           <option value="">Choose a state</option>
           {ordered.map(c => <option key={c} value={c}>{names[c]}</option>)}
         </select>
       </label>
     </div>
     <p className="your-state-lede" aria-live="polite">{has
-      ? <>{isDefault && <span className="your-state-default">Showing Michigan, home of the Ford plant in this story, until you pick a state. </span>}In <b>{names[code]}</b>, <b>{number(value.students(code))}</b> international students studied in {latest.year}, {change >= 0 ? "up" : "down"} {Math.abs(change * 100).toFixed(0)}% since {first.year}. <b>{number(value.groups(code))}</b> employers there had <b>{number(value.approvals(code))}</b> new H-1B approvals in FY2025. A change to OPT or H-1B rules would reach both.</>
+      ? <>In <b>{names[code]}</b>, <b>{number(value.students(code))}</b> international students studied in {latest.year}, {change >= 0 ? "up" : "down"} {Math.abs(change * 100).toFixed(0)}% since {first.year}. <b>{number(value.groups(code))}</b> employer groups there received <b>{number(value.approvals(code))}</b> initial H-1B approvals in FY2025. A change to OPT or H-1B rules would reach both.</>
       : <>Pick a state. A state chosen on either map earlier is already selected here.</>}</p>
     <div className="your-state-strips">
       {rows.map(([key, label, source]) => {

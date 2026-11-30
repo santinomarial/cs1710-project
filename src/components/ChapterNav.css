@@ -20,7 +20,7 @@
 .rail-group h2 {margin:0 0 6px;color:var(--muted);}
 .rail-group ul {list-style:none;padding:0;margin:0;}
 .rail-group a {display:flex;align-items:center;min-height:42px;}
-.rail-toggle small {font:500 10px var(--mono);color:#d7e6fc;min-width:5ch;text-align:left;font-variant-numeric:tabular-nums;}
+.rail-toggle small {font:500 10px var(--mono);color:#d7e6fc;}
 @container (max-width:800px) {
  .story-reader .viz-split {grid-template-columns:1fr;}
 }

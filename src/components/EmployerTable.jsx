@@ -11,10 +11,10 @@ export default function EmployerTable() {
   return (
     <details className="employer-detail">
       <summary>
-        Explore NFAP’s list of the 100 largest H-1B employers <span>+</span>
+        Explore the 100 listed employers <span>+</span>
       </summary>
       <p>
-        This table covers employers with 100+ new approvals in NFAP’s
+        This table covers employers with 100+ initial approvals in NFAP’s
         appendix. It cannot show the full national distribution.
       </p>
       <label className="search-label" htmlFor="employer-search">
