@@ -38,10 +38,38 @@
 .policy-recap {display:grid;grid-template-columns:minmax(180px,.7fr) minmax(0,1.6fr) minmax(180px,.9fr);align-items:center;gap:14px clamp(20px,3vw,48px);margin:clamp(24px,3vw,40px) 0;padding:clamp(18px,2.4vw,30px);border-radius:var(--radius,16px);background:var(--navy);color:#fff;}
 .policy-recap-lead {margin:0;font:700 clamp(20px,1.8vw,26px)/1.2 var(--headline,var(--display));}
 .policy-recap > div {display:grid;grid-template-columns:1fr 1fr;gap:18px;}
-.policy-recap > div > div {display:grid;gap:2px;}
+.policy-recap > div > div {display:grid;gap:2px;min-width:0;}
+.policy-recap span {overflow-wrap:anywhere;}
 .policy-recap strong {font:700 clamp(32px,3.4vw,52px)/1 var(--headline,var(--display));color:#ffb1ba;}
 .policy-recap > div > div:first-child strong {color:#fff;}
 .policy-recap span {font:400 13.5px/1.4 var(--sans);color:#d5e4fa;}
 .policy-recap small {font:600 11px var(--mono);letter-spacing:.04em;color:#ffb1ba;text-transform:uppercase;}
 .policy-recap > p {margin:0;font:400 15px/1.5 var(--sans);color:#d5e4fa;}
 @media(max-width:860px){.policy-recap {grid-template-columns:1fr;}}
+
+/* The three followed sponsors, as one compact strip. */
+.policy-trio {margin:clamp(20px,3vw,36px) 0;padding-top:14px;border-top:3px solid var(--red);}
+.policy-trio h3 {margin:0 0 10px;}
+.policy-trio dl {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 28px;margin:0;}
+.policy-trio dl > div {display:grid;gap:2px;}
+.policy-trio dd {margin:0;font:700 clamp(26px,2.6vw,36px)/1 var(--headline,var(--display));color:var(--red);}
+.policy-trio dd span {display:block;margin-top:4px;font:400 12.5px/1.4 var(--sans);color:var(--muted);}
+@media(max-width:720px){.policy-trio dl {grid-template-columns:1fr;}}
+.policy-points {margin:0 0 14px;padding:0;list-style:none;counter-reset:pt;display:grid;gap:14px;}
+.policy-points li {counter-increment:pt;position:relative;padding-left:34px;font-size:16px;line-height:1.5;max-width:74ch;}
+.policy-points li::before {content:counter(pt);position:absolute;left:0;top:1px;width:22px;height:22px;border-radius:50%;background:var(--ink);color:var(--paper,#fff);font:700 12px/22px var(--mono);text-align:center;}
+.policy-points b {display:block;font-weight:700;}
+.trio-lede {margin:0 0 14px;color:var(--muted);font-size:15px;max-width:70ch;}
+.trio-cards {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;}
+.trio-card {border:1px solid var(--line);border-top:3px solid var(--red);padding:16px 16px 14px;display:flex;flex-direction:column;gap:8px;background:var(--paper);}
+.trio-card h4 {margin:0;font:700 19px/1.2 var(--headline,var(--display));}
+.trio-kind {margin:0;font:600 11px/1.4 var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted);}
+.trio-approvals {margin:0;font-size:13px;color:var(--muted);}
+.trio-approvals b {font:700 24px/1 var(--headline,var(--display));color:var(--red);margin-right:4px;}
+.trio-card ul {list-style:none;margin:4px 0 0;padding:0;border-top:1px solid var(--line);}
+.trio-card li {display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px;}
+.trio-card li span:last-child {color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap;}
+.trio-median {margin:0;font-size:13.5px;}
+.trio-rules {margin:4px 0 0;font-size:14.5px;line-height:1.5;}
+@media(max-width:900px){.trio-cards {grid-template-columns:1fr;}}
+.policy-close p.policy-final {font:600 clamp(17px,1.5vw,20px)/1.45 var(--headline,var(--display));color:var(--ink);margin:6px 0 14px;}

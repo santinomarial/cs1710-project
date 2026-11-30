@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { easeCubicInOut, linkHorizontal, scaleLinear } from "d3";
 import { number } from "../data";
+import { dodge } from "../distribution";
 import { useChartWidth } from "./ChartPrimitives";
 import "./EmployerStagePlot.css";
 
@@ -61,10 +62,18 @@ export default function EmployerStagePlot({ rows, pair, expanded, aligned, selec
   const tone = d => d === pair[0] ? "campus" : d === pair[1] ? "firm" : "other";
   const ticks = expanded ? [1,10,20,30,40,domainMax] : [1,5,10,domainMax];
   const name = d => d === pair[0] ? "Arizona State" : d === pair[1] ? "Infosys" : d.employer_name;
+  // Keep each side's labels apart when two ranks sit close together (e.g. #1 and #5).
+  const labelGap = compact ? 72 : 94;
+  const labelTops = [0, 1].map(side => {
+    const order = [...accents].sort((a, b) => end(a, side)[1] - end(b, side)[1]);
+    const tops = dodge(order.map(d => end(d, side)[1]), labelGap, labelGap / 2, height - labelGap / 2);
+    return new Map(order.map((d, i) => [d, tops[i]]));
+  });
+  const labelTop = (d, side) => labelTops[side].get(d) ?? end(d, side)[1];
   return <figure className="crossing-figure" ref={ref} onPointerLeave={() => setHover(null)}>
     <figcaption>
       <div><span>ICE · Calendar 2024</span><strong>OPT / STEM OPT participation</strong></div>
-      <div><span>{aligned ? "ICE · Calendar 2024" : "USCIS · Fiscal year 2025"}</span><strong>{aligned ? "OPT / STEM OPT participation" : "H-1B initial approvals"}</strong></div>
+      <div><span>{aligned ? "ICE · Calendar 2024" : "USCIS · Fiscal year 2025"}</span><strong>{aligned ? "OPT / STEM OPT participation" : "H-1B new approvals"}</strong></div>
     </figcaption>
     <div className="crossing-field" style={{height}}>
       <svg viewBox={`0 0 ${width} ${height}`} role="img" aria-label={`Employer ranks among ${rows.length} matched names. ${accents.map(d => d.employer_name + ': ' + d.optRank + ' on the left, ' + (aligned ? d.optRank : d.h1bRank) + ' on the right').join('. ')}.`}>
@@ -82,7 +91,7 @@ export default function EmployerStagePlot({ rows, pair, expanded, aligned, selec
       {accents.flatMap(d => sides.map((side, index) => {
         const metric = index && aligned ? sides[0] : side;
         return <button key={d.uscis_employer_group_id + index} className={`route-end ${tone(d)} ${index ? "right" : "left"}`}
-          style={{top:end(d,index)[1],width:rail - (compact ? 8 : 16)}} onClick={() => onSelect(d)}
+          style={{top:labelTop(d,index),width:rail - (compact ? 8 : 16)}} onClick={() => onSelect(d)}
           aria-label={`${d.employer_name}, rank ${d[metric.rank]}, ${number(d[metric.count])} ${metric.unit}`}>
           <span>#{d[metric.rank]}</span><b>{name(d)}</b><small>{number(d[metric.count])} <span className="endpoint-unit">{metric.unit}</span></small>
         </button>;

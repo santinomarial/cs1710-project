@@ -1,6 +1,6 @@
 /* Sources: one compact row per source, with where it is used and its downloadable files. */
 .sources-v2 .sources-heading p {max-width:52ch;}
-.sources-stats {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;margin:clamp(18px,2.4vw,30px) 0;border-radius:var(--radius,16px);overflow:hidden;background:var(--line);border:1px solid var(--line);}
+.sources-stats {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;margin:clamp(18px,2.4vw,30px) 0;border-radius:var(--radius,16px);overflow:hidden;background:var(--line);border:1px solid var(--line);}
 .sources-stats div {background:var(--paper);padding:16px 18px;display:flex;flex-direction:column-reverse;gap:2px;}
 .sources-stats dt {font:500 11px var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--muted);}
 .sources-stats dd {margin:0;font:700 clamp(26px,2.6vw,38px)/1 var(--headline,var(--display));color:var(--navy);font-variant-numeric:tabular-nums;}
@@ -37,3 +37,6 @@
 .source-files summary::after {content:" +";}
 .source-files details[open] summary::after {content:" −";}
 @media(min-width:901px){.source-files summary {pointer-events:none;} .source-files summary::after {content:"";} .source-files summary span {display:none;}}
+.sources-unused p {margin:0;}
+.sources-unused p + p {margin-top:6px;}
+.source-files p.source-note {margin-top:8px;font-size:12.5px;}

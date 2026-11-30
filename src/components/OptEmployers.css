@@ -67,3 +67,15 @@
 .ice-profile .ice-profile-name {fill:var(--ink);font:700 12px var(--display);stroke:#fff;stroke-width:3px;paint-order:stroke;pointer-events:none;}
 .ice-type-note {font-size:12.5px;line-height:1.5;color:var(--muted);margin-top:6px;}
 .ice-type-note b {color:var(--ink);}
+.ice-breakdown-note {color:var(--muted);}
+.ice-grid {margin:18px 0 22px;}
+.ice-grid-cells {display:grid;grid-template-columns:repeat(40,1fr);gap:3px;margin:12px 0 6px;}
+.ice-grid-cells i {aspect-ratio:1;border-radius:2px;display:block;}
+.ice-grid-cells i.ice-type-university {background:var(--red);}
+.ice-grid-cells i.ice-type-hospital {background:#e0a030;}
+.ice-grid-cells i.ice-type-other {background:#8fa6c4;}
+.ice-grid-cells i.on {outline:2px solid var(--ink);outline-offset:1px;}
+.ice-grid-read {min-height:1.5em;margin:0 0 6px;font-size:13px;color:var(--muted);}
+.ice-grid-read b {color:var(--ink);}
+@media (max-width:900px){.ice-grid-cells {grid-template-columns:repeat(25,1fr);}}
+@media (max-width:560px){.ice-grid-cells {grid-template-columns:repeat(20,1fr);gap:2px;}}

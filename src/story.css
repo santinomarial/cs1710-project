@@ -48,7 +48,7 @@ h2 { font-size:clamp(40px,4.4vw,62px); }
 .evidence-chart text { font:12px var(--sans); fill:var(--muted); }
 .viz-grid { stroke:var(--line); stroke-width:1; }
 .evidence-chart .industry-label { fill:var(--ink); font-size:12px; }
-.evidence-chart .value-label { fill:var(--ink); font-size:12px; font-variant-numeric:tabular-nums; }
+.evidence-chart .value-label { fill:var(--ink); font-size:12px; font-weight:600; font-variant-numeric:tabular-nums; }
 .evidence-chart .axis-caption { font-size:12px; }
 .industry-mark { cursor:pointer; outline:none; }
 .industry-hit { fill:transparent; stroke:transparent; }

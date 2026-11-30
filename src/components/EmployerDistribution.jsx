@@ -21,23 +21,23 @@ export default function EmployerDistribution() {
   return (
     <figure className="distribution-panel" aria-labelledby="distribution-heading">
       <div className="distribution-heading"><h3 id="distribution-heading">The same split in exact numbers, for every sponsor size</h3></div>
-      <ChartMeta source="USCIS Employer Data Hub" href={total.source_url} period="FY2025 · Oct 2024–Sep 2025" unit="Approved initial petitions, not applications filed or unique workers" />
+      <ChartMeta source="USCIS Employer Data Hub" href={total.source_url} period="FY2025 · Oct 2024–Sep 2025" unit="Approved new petitions, not applications filed or unique workers" />
       <p className="distribution-instruction" id="distribution-instruction">
         <b>How to read it:</b> sponsors are grouped by how many petitions they had approved (1, 2–5, 6–10 and so on). The left column shows each size group’s share of the {number(total.population_employers)} employers; the right column, its share of the {number(total.population_initial_approvals)} approvals. A ribbon joins the two. Hover a band to preview; click or press Enter to pin it.
       </p>
       <div className="distribution-plot" ref={chartRef}>
       <svg viewBox={`0 0 ${width} ${H}`} className="distribution-chart share-shift" role="group"
         aria-labelledby="distribution-svg-title" aria-describedby="distribution-instruction distribution-limits">
-        <title id="distribution-svg-title">FY2025 initial H-1B approvals: each employer-size bin's share of employer groups compared with its share of approvals</title>
-        <text x={xL + colW / 2} y="22" textAnchor="middle" className="shift-head">{narrow ? "Groups" : "Employer groups"}</text>
-        <text x={xR + colW / 2} y="22" textAnchor="middle" className="shift-head">{narrow ? "Approvals" : "Initial approvals"}</text>
+        <title id="distribution-svg-title">FY2025 new H-1B approvals: each employer-size bin's share of employers compared with its share of approvals</title>
+        <text x={xL + colW / 2} y="22" textAnchor="middle" className="shift-head">Employers</text>
+        <text x={xR + colW / 2} y="22" textAnchor="middle" className="shift-head">{narrow ? "Approvals" : "New approvals"}</text>
         {layout.map(({ bin, left, right, leftLabel, rightLabel }) => {
           const on = selected === bin.bin_order || hovered === bin.bin_order;
           const mid = (xL + colW + xR) / 2;
           const ribbon = `M${xL + colW},${left[0]} C${mid},${left[0]} ${mid},${right[0]} ${xR},${right[0]} L${xR},${right[1]} C${mid},${right[1]} ${mid},${left[1]} ${xL + colW},${left[1]} Z`;
           return <g key={bin.bin_order} className={`distribution-mark shift-band ${on ? "active" : ""} ${selected === bin.bin_order ? "pinned" : ""}`}
             role="button" tabIndex="0" aria-pressed={selected === bin.bin_order}
-            aria-label={`${bin.bin_label} initial approvals per group: ${percentage(bin.employer_share_percent)} of employer groups, ${percentage(bin.approval_share_percent)} of initial approvals.`}
+            aria-label={`${bin.bin_label} new approvals per group: ${percentage(bin.employer_share_percent)} of employers, ${percentage(bin.approval_share_percent)} of new approvals.`}
             aria-controls="distribution-detail" onPointerEnter={() => setHovered(bin.bin_order)} onPointerLeave={() => setHovered(null)}
             onFocus={() => setHovered(bin.bin_order)} onBlur={() => setHovered(null)} onClick={() => { setSelected(bin.bin_order); setHovered(null); }}
             onKeyDown={event => {
@@ -61,15 +61,15 @@ export default function EmployerDistribution() {
       </svg>
       </div>
       <div className="distribution-detail" id="distribution-detail" role="status" aria-live="polite" aria-atomic="true">
-        <strong>{preview ? "Preview" : "Pinned"}: employer groups with {active.bin_label} initial approval{active.bin_label === "1" ? "" : "s"}</strong>
-        <p>{number(active.employer_count)} groups ({percentage(active.employer_share_percent)} of {number(total.population_employers)})
+        <strong>{preview ? "Preview" : "Pinned"}: employers with {active.bin_label} new approval{active.bin_label === "1" ? "" : "s"}</strong>
+        <p>{number(active.employer_count)} employers ({percentage(active.employer_share_percent)} of {number(total.population_employers)})
           account for {number(active.initial_approvals)} approvals ({percentage(active.approval_share_percent)} of {number(total.population_initial_approvals)}).</p>
         <span>Counts new H-1B jobs only: a first hire or an added second job. Renewals and job changes are left out. These are approved petitions, not unique workers.</span>
       </div>
-      <figcaption id="distribution-limits" className="distribution-limits">Population: named employer groups with positive initial approvals. Excludes {number(total.excluded_unnamed_initial_approvals)} approvals in {number(total.excluded_unnamed_records)} unnamed records; these remain in the downloads.</figcaption>
+      <figcaption id="distribution-limits" className="distribution-limits">Population: named employer groups with positive new approvals. Excludes {number(total.excluded_unnamed_initial_approvals)} approvals in {number(total.excluded_unnamed_records)} unnamed records; these remain in the downloads.</figcaption>
       <details className="distribution-methods"><summary>Counting rules & national totals</summary>
-        <p>Groups combine identical reported names and tax suffixes across locations. Name variants remain separate; partial tax IDs cannot establish unique legal employers. Each group appears in exactly one bin. Groups with zero initial approvals are excluded. Percentages use exact counts, rounded for display.</p>
-        <p>The full export, including unnamed employers, totals {number(total.population_initial_approvals + total.excluded_unnamed_initial_approvals)} initial approvals. This is the industry chart’s denominator. NFAP reports 114,806; the two-approval difference remains unresolved.</p>
+        <p>Groups combine identical reported names and tax suffixes across locations. Name variants remain separate; partial tax IDs cannot establish unique legal employers. Each group appears in exactly one bin. Groups with zero new approvals are excluded. Percentages use exact counts, rounded for display.</p>
+        <p>The full export, including unnamed employers, totals {number(total.population_initial_approvals + total.excluded_unnamed_initial_approvals)} new approvals. This is the industry chart’s denominator. NFAP reports 114,806; the two-approval difference remains unresolved.</p>
       </details>
       <div className="distribution-footer">
         <a href={total.source_url}>Source: USCIS Employer Data Hub · FY2025 ↗</a>
@@ -78,8 +78,8 @@ export default function EmployerDistribution() {
         </button>
       </div>
       {showTable && <div id="distribution-values" className="table-scroll"><table>
-        <caption>Named employer groups with positive initial approvals · mutually exclusive bins</caption>
-        <thead><tr><th scope="col">Initial approvals per group</th><th scope="col">Groups</th><th scope="col">Group share</th><th scope="col">Approvals</th><th scope="col">Approval share</th></tr></thead>
+        <caption>Named employer groups with positive new approvals · mutually exclusive bins</caption>
+        <thead><tr><th scope="col">New approvals per group</th><th scope="col">Groups</th><th scope="col">Group share</th><th scope="col">Approvals</th><th scope="col">Approval share</th></tr></thead>
         <tbody>{bins.map(row => <tr key={row.bin_order}><th scope="row">{row.bin_label}</th><td>{number(row.employer_count)}</td><td>{percentage(row.employer_share_percent)}</td><td>{number(row.initial_approvals)}</td><td>{percentage(row.approval_share_percent)}</td></tr>)}</tbody>
       </table></div>}
 

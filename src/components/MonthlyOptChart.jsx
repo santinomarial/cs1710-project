@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { brushX, csvParse, extent, line, max, scaleLinear, select } from "d3";
 import monthlyCsv from "../../data/processed/opt_monthly_authorizations.csv?raw";
-import { number } from "../data";
+import { number, opt } from "../data";
 import { ChartMeta, useChartWidth } from "./ChartPrimitives";
 import { useOptPlayback } from "./useOptPlayback";
 import { prefersReducedMotion, useScrollStep } from "./useScrollStep";
@@ -23,19 +23,20 @@ const highest = list => list.reduce((p, m) => m.count > p.count ? m : p);
 const lowest = list => list.reduce((p, m) => m.count < p.count ? m : p);
 
 // Facts for each step, read from the data rather than typed in.
-const recession = [at("2007-06"), at("2010-06")];
-const climb = [at("2010-06"), at("2019-12")];
+const rhythm = [at("2013-01"), at("2016-12")];
 const covid = [at("2019-06"), last];
-const peak2009 = highest(months.filter(m => m.year === 2009));
-const fall2009 = lowest(months.filter(m => m.year === 2009 && m.key > peak2009.key));
-const peaks = Array.from({ length: 9 }, (_, i) => highest(months.filter(m => m.year === 2010 + i)));
-const risingEveryYear = peaks.every((p, i) => i === 0 || p.count > peaks[i - 1].count);
+const peak2015 = highest(months.filter(m => m.year === 2015));
+const low2015 = lowest(months.filter(m => m.year === 2015 && m.key > peak2015.key));
 const covidLow = lowest(within(covid));
+const early = opt.find(d => d.academic_year === "2005/06") ?? opt[0];
+const peakMonth = highest(months);
+const summer2020 = highest(months.filter(m => m.year === 2020));
+const summer2021 = highest(months.filter(m => m.year === 2021));
+const winter2020 = lowest(months.filter(m => m.key >= "2020-09" && m.key <= "2021-03"));
 const steps = [
-  { label: "All years", range: [0, last], text: <>From {months[0].label} to {months[last].label}, the monthly count roughly tripled, from <b>{number(months[0].count)}</b> to <b>{number(months[last].count)}</b>.</> },
-  { label: "2008–09 recession", range: recession, text: <>Zoom in and a rhythm appears. Each summer the count jumps, as new graduates begin OPT, then falls back. In 2009 it went from <b>{number(peak2009.count)}</b> in {peak2009.long.split(" ")[0]} to <b>{number(fall2009.count)}</b> in {fall2009.long.split(" ")[0]}.</> },
-  { label: "2010s climb", range: climb, text: <>Through the 2010s the annual peak {risingEveryYear ? "rose every year" : "kept rising"}, from <b>{number(peaks[0].count)}</b> in {peaks[0].year} to <b>{number(peaks.at(-1).count)}</b> in {peaks.at(-1).year}.</> },
-  { label: "COVID-19", range: covid, text: <>During COVID-19 the count fell to <b>{number(covidLow.count)}</b> in {covidLow.long}, then recovered to <b>{number(months[last].count)}</b> by {months[last].long}.</> },
+  { label: "All years", range: [0, last], focus: () => at(peakMonth.key), text: <>From <b>{number(months[0].count)}</b> in {months[0].long}, the monthly count more than tripled to a peak of <b>{number(peakMonth.count)}</b> in {peakMonth.long}. Then it leveled off: <b>{number(months[last].count)}</b> in {months[last].long}, the last month in this data.</> },
+  { label: "A yearly rhythm", range: rhythm, focus: () => at(low2015.key), text: <>Zoomed in on 2013–2016, a rhythm appears: the count peaks every {peak2015.long.split(" ")[0]}, as new graduates begin OPT, and dips by winter. In 2015 it went from <b>{number(peak2015.count)}</b> in {peak2015.long.split(" ")[0]} to <b>{number(low2015.count)}</b> in {low2015.long.split(" ")[0]}.</> },
+  { label: "COVID-19", range: covid, focus: () => at(covidLow.key), text: <>In the pandemic’s first summer the count still peaked, at <b>{number(summer2020.count)}</b>. Then it fell to <b>{number(winter2020.count)}</b> by {winter2020.long}. The 2021 summer peak reached only <b>{number(summer2021.count)}</b>, and the count bottomed at <b>{number(covidLow.count)}</b> in {covidLow.long}. By {months[last].long} it was back to <b>{number(months[last].count)}</b>.</> },
 ];
 
 // The visible window: x months plus a y range. The full view keeps a zero baseline;
@@ -47,10 +48,10 @@ function viewFor([a, b]) {
   return { x0: a, x1: b, y0: Math.max(0, lo - pad), y1: hi + pad };
 }
 
-export default function MonthlyOptChart() {
+export default function MonthlyOptChart({ switcher }) {
   const [ref, width] = useChartWidth(840);
   const [table, setTable] = useState(false);
-  const { position, playing, seek, toggle } = useOptPlayback(last, 120, ref);
+  const { position, playing, seek, toggle } = useOptPlayback(last, 14, ref);
   const active = months[position];
   const [domain, setDomain] = useState([0, last]);
   const [view, setView] = useState(() => viewFor([0, last]));
@@ -62,7 +63,7 @@ export default function MonthlyOptChart() {
   useEffect(() => {
     const target = viewFor(domain);
     if (prefersReducedMotion()) { viewRef.current = target; setView(target); return; }
-    const from = viewRef.current, start = performance.now(), duration = 900;
+    const from = viewRef.current, start = performance.now(), duration = 380;
     let frame;
     const tick = now => {
       const t = Math.min(1, (now - start) / duration);
@@ -98,11 +99,13 @@ export default function MonthlyOptChart() {
   useEffect(() => {
     select(brushRef.current).call(brush).call(brush.move, zoomed ? domain.map(xc) : null);
   }, [brush]);
-  function zoomTo(range) {
+  // Each step points the readout at the month its caption names.
+  function zoomTo(range, focus) {
     setDomain(range);
     const full = range[0] === 0 && range[1] === last;
     select(brushRef.current).call(brush.move, full ? null : range.map(xc));
-    if (!full || position < range[0] || position > range[1]) seek(range[1]);
+    if (focus !== undefined) seek(focus);
+    else if (!full || position < range[0] || position > range[1]) seek(range[1]);
   }
   function inspect(event) {
     const box = event.currentTarget.getBoundingClientRect();
@@ -121,15 +124,16 @@ export default function MonthlyOptChart() {
   const first = useRef(true);
   useEffect(() => {
     if (first.current) { first.current = false; return; }
-    zoomTo(steps[step].range);
+    zoomTo(steps[step].range, steps[step].focus());
   }, [step]);
 
   const dot = Math.max(view.x1 - view.x0, 1) < 80 ? (narrow ? 2 : 3) : (narrow ? 1 : 1.8);
   return <article className="opt-feature">
     <header className="opt-lede opt-monthly-lede">
-      <h2>Staying to work after graduation has roughly tripled since 2005.</h2>
-      <p>Each point is the number of international graduates allowed to work on <Term k="opt">OPT</Term> or <Term k="stem">STEM OPT</Term> that month. Scroll to move through the record.</p>
+      <h2>Staying to work after graduation has more than tripled since 2005.</h2>
+      <p>Each point is the number of international graduates allowed to work on <Term k="opt">OPT</Term> or <Term k="stem">STEM OPT</Term> that month. This series comes from ICE’s student records and ends in September 2022. Open Doors’ yearly count comes from a survey of colleges, so the two don’t match year to year: it counted {number(early.opt_students)} in {early.academic_year}, when this series shows {number(months[0].count)} in {months[0].long}. Its latest figure, a record {number(opt.at(-1).opt_students)}, is for {opt.at(-1).academic_year}, after this series ends. Switch to the academic-year view to see it.</p>
     </header>
+    {switcher}
     <div className="scrolly opt-scrolly">
       <div className="scrolly-steps">
         {steps.map((s, i) => <div key={s.label} className={`scrolly-card ${step === i ? "active" : ""}`} ref={el => { cardRefs.current[i] = el; }}>
@@ -141,8 +145,8 @@ export default function MonthlyOptChart() {
         <div className="opt-graphic" ref={ref}>
           <div className="opt-axis-note">Students with active authorization</div>
           <svg className="opt-stage" viewBox={`0 0 ${width} 270`} role="img" aria-label="Monthly F-1 students with post-completion or STEM OPT authorization, October 2005 through September 2022. Use the month slider or data table for exact counts.">
-            <defs><clipPath id="opt-months-reveal"><rect x={left - 2} y="0" width={Math.max(0, Math.min(x(position), right) - left + 3)} height="242"/></clipPath>
-              <clipPath id="opt-months-plot"><rect x={left - 3} y="0" width={right - left + 6} height="242"/></clipPath></defs>
+            <defs><clipPath id="opt-months-reveal"><rect x={left - 2} y="0" width={playing ? Math.max(0, Math.min(x(position), right) - left + 3) : right - left + 6} height="242"/></clipPath>
+              <clipPath id="opt-months-plot"><rect x={left - 3} y="14" width={right - left + 6} height="228"/></clipPath></defs>
             {y.ticks(4).map(n => <g className="opt-grid" key={n}>
               <line x1={left} x2={right} y1={y(n)} y2={y(n)}/>
               <text x={left - 6} y={y(n) + 4} textAnchor="end">{n ? n / 1000 + "k" : "0"}</text>
@@ -161,7 +165,7 @@ export default function MonthlyOptChart() {
               onClick={inspect} onPointerMove={e => { if (e.pointerType === "mouse" && (e.movementX || e.movementY)) inspect(e); }}/>
           </svg>
           <div className="opt-context">
-            <div className="opt-context-head"><span>{zoomed ? <>Showing {months[domain[0]].label} – {months[domain[1]].label} · y-axis fitted to this window</> : "Drag across the strip to zoom into any period"}</span>
+            <div className="opt-context-head"><span>{zoomed ? <>Showing {months[Math.round(view.x0)].label} – {months[Math.round(view.x1)].label} · y-axis fitted to this window</> : "Drag across the strip to zoom into any period"}</span>
               {zoomed && <div className="opt-presets"><button type="button" onClick={() => zoomTo([0, last])}>Show all years</button></div>}
             </div>
             <svg viewBox={`0 0 ${width} 46`} className="opt-context-strip" aria-hidden="true">

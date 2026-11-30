@@ -1,6 +1,5 @@
 import { csvParse } from "d3";
 import test from "node:test";
-import { playbackPosition } from "../src/atlas/playback.js";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
@@ -39,11 +38,4 @@ test("state comparisons include smaller hosts and retain the published coast-to-
   assert.equal(last.IN, 30921);
   assert.deepEqual([first.AK, last.AK], [533, 304]);
   assert.deepEqual([first.DC, last.DC], [10556, 11988]);
-});
-
-test("an early animation frame keeps the map on its current academic year", () => {
-  assert.equal(playbackPosition(0, -6, 10), 0);
-  assert.equal(playbackPosition(4.5, -2, 10), 4.5);
-  assert.equal(playbackPosition(4.5, 800, 10), 5);
-  assert.equal(playbackPosition(9.5, 1600, 10), 10);
 });

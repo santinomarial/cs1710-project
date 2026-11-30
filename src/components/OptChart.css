@@ -48,7 +48,7 @@
 .opt-measure [role=group] {display:inline-flex;border:1px solid var(--line);}
 .opt-measure button {background:var(--paper);color:var(--ink);border:0;padding:8px 10px;cursor:pointer;font:600 12px/1.4 var(--display);}
 .opt-measure button[aria-pressed=true] {background:var(--navy);color:white;}
-.opt-steps.opt-period-switch {width:fit-content;margin:0 auto 20px;}
+.opt-steps.opt-period-switch {width:fit-content;margin:0 0 20px;}
 .opt-monthly-lede {min-height:0;padding:0 0 clamp(20px,3vw,44px);}
 .opt-context {margin:6px 0 4px;}
 .opt-context-head {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;margin-bottom:4px;font:500 12px/1.4 var(--sans);color:var(--muted);}
@@ -69,3 +69,4 @@
   .opt-scrolly .opt-transport input {display:none;}
   .opt-scrolly .opt-deck {padding:6px 0;}
 }
+.opt-period-switch .switch-label {align-self:center;margin-right:6px;font:500 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);}

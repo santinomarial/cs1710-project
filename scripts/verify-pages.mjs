@@ -32,7 +32,7 @@ for (const url of urls) {
   assert(paths.includes('dist/' + url.slice(base.length)), `Missing asset: ${url}`);
 }
 const scripts = (await Promise.all(paths.filter(p => p.endsWith('.js')).map(p => readFile(p, 'utf8')))).join('\n');
-for (const name of ['rochester-general-hospital', 'asu-old-main', 'ford-rouge-plant', 'part1-flags', 'part2-lab-bench', 'part3-archive-files', 'part4-capitol-dusk']) {
+for (const name of ['rochester-general-hospital', 'asu-old-main', 'ford-rouge-plant', 'part1-flags', 'part2-lab-bench', 'part4-capitol-dusk']) {
   const photos = paths.filter(path => basename(path).startsWith(name + '-') && path.endsWith('.jpg'));
   assert.equal(photos.length, 1, `Expected one bundled photograph for ${name}`);
   assert(scripts.includes(base + photos[0].slice(5)), `Missing base-prefixed photograph URL for ${name}`);

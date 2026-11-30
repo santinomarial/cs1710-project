@@ -3,11 +3,11 @@ import "./Term.css";
 
 // Plain-language definitions for the terms a newcomer meets first.
 export const glossary = {
-  opt: ["OPT", "Optional Practical Training: up to 12 months of work in their field for international students after they graduate."],
+  opt: ["OPT", "Optional Practical Training: up to 12 months of work in their field for international students after they graduate, or up to three years for STEM graduates."],
   stem: ["STEM OPT", "A 24-month extension of OPT for graduates in science, technology, engineering and math."],
   h1b: ["H-1B", "A U.S. work visa for skilled jobs. An employer must sponsor the worker by filing a petition."],
   petition: ["Petition", "The application an employer files with USCIS to hire a worker on an H-1B visa."],
-  initial: ["Initial approval", "An approved petition for a new H-1B job: a first-time hire or an added second job. Renewals and job changes are not counted. These count petitions, not people."],
+  initial: ["New approval", "Also called an initial approval: an approved petition for a new H-1B job: a first-time hire or an added second job. Renewals and job changes are not counted. These count petitions, not people."],
   employer: ["Employer group", "USCIS groups an employer’s petitions by its name and part of its tax ID. We call each group a sponsor. One company can appear as more than one group."],
   fy: ["Fiscal year", "The federal year runs October to September. FY2025 is October 2024 to September 2025."],
   uscis: ["USCIS", "U.S. Citizenship and Immigration Services, the agency that approves H-1B petitions."],

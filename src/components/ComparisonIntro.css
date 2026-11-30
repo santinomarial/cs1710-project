@@ -29,3 +29,23 @@
 }
 .comparison-read {max-width:80ch;margin:0 0 16px;font:400 14px/1.5 var(--sans);color:var(--muted);}
 .comparison-read b {color:var(--ink);}
+
+/* The 47-name explorer as an opt-in lookup. */
+.comparison-lookup {padding-block:clamp(18px,2.4vw,32px);}
+.lookup-panel {border:1px solid var(--line);border-radius:var(--radius,16px);background:var(--paper);box-shadow:var(--shadow);}
+.lookup-panel > summary {display:grid;gap:3px;padding:18px 22px;cursor:pointer;list-style:none;}
+.lookup-panel > summary::-webkit-details-marker {display:none;}
+.lookup-kicker {font:500 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--red);}
+.lookup-panel > summary b {font:700 clamp(19px,1.8vw,24px)/1.2 var(--headline,var(--display));color:var(--navy);}
+.lookup-panel > summary b::after {content:"  +";color:var(--red);}
+.lookup-panel[open] > summary b::after {content:"  −";}
+.lookup-panel > summary span:last-child {font:400 14px/1.5 var(--sans);color:var(--muted);}
+.lookup-panel[open] > .comparison-story {padding:0 22px 22px;}
+.fields-more {margin-top:8px;}
+.lookup-panel[open] > .fields-figure {padding:0 22px 22px;}
+.lookup-panel > summary span,.lookup-panel > summary b {white-space:normal;}
+/* Optional panels stay quiet so the main thread reads first. */
+.lookup-panel {box-shadow:none;background:transparent;border-style:dashed;}
+.lookup-panel > summary {padding:12px 18px;}
+.lookup-panel > summary b {font-size:clamp(16px,1.4vw,19px);}
+.lookup-panel > summary span:last-child {font-size:13px;}
