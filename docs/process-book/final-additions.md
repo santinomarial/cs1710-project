@@ -79,6 +79,120 @@ After the dot field worked, we applied the same pinned pattern to two more chapt
 - **Smaller motion.** The fields-of-study chart morphs between counts and shares instead of jumping. The industry bars grow from zero the first time they appear.
 - **Reduced motion.** Every animation is turned off when the reader's system asks for reduced motion; the steps still change, without movement.
 
+## Keeping the reader engaged from start to finish
+
+Before changing the flow, we read research on narrative visualization and audited our page against it.
+
+**What the research says**
+
+- Segel and Heer's "martini glass": open author-driven and narrow, then hand the reader a sandbox at the end.
+- Kim, Reinecke and Hullman (CHI 2017): asking readers to predict data before seeing it improved recall and comprehension.
+- Chartbeat's scroll data: attention falls sharply after the first screen, so the main point has to land early.
+- The Pudding's guidance:
+  - lead with the most striking finding, or a single concrete case
+  - keep the arc changing rather than flat
+  - give each step one point
+  - end on a clear conclusion
+
+**What our audit found**
+
+- **Length:** the page is about 29 screens and 3,300 words.
+- **Giving away the answer:** the cover handed over its finding (62.5% / 16.0%) without asking anything of the reader.
+- **Weak transitions:** chapters ended on source notes rather than a question leading on.
+- **No thread:** three non-tech sponsors appeared but weren't connected.
+- **No bookend:** the ending never returned to the opening.
+
+**Changes**
+
+1. **Guess, then reveal.** The cover now asks two questions before showing the answer:
+   - what share of the 29,350 employer groups received exactly one approval
+   - what share of approvals those groups received
+
+   Each reveal shows the reader's mark against the true value and how far off it was. A skip link is always available. The cover lede no longer gives the answer away.
+2. **A thread of three sponsors.** The cover promises a hospital, a university and a carmaker. Matching tags ("Sponsor 1 of 3 · a hospital", and so on) mark Rochester General Hospital, Arizona State University and Ford where they appear. The closing section names the three kinds again.
+3. **Chapter hand-offs.** Each chapter ends on the question the next one answers, as a link:
+   - "What do they study?"
+   - "How many stay to work after graduating?"
+   - "Who hires them?"
+   - "What do they do?"
+   - "Where are these sponsors?"
+   - "Look up any of the 47 yourself."
+
+   Each hand-off sentence was checked against the data. For example, health care is fifth among industries, so "make the top five" is accurate.
+4. **A bookend.** The closing section opens by returning to the two numbers from the cover, with the reader's own guesses beside them if they made any.
+5. **Less repetition.** The name-matching caveat appeared three times in a row (Part 3 page, rankings, matching chapter). We kept it on the Part 3 page, shortened it in the rankings chapter and removed it from the matching chapter. The closing section's opening paragraph restated both the Part 4 page and the findings list, so it was cut. The closing went from 377 to 329 words, the matching chapter from 224 to 176, and the page as a whole from about 3,600 to 3,400.
+6. **Expectations.** The cover states "About 15 minutes · 4 parts · 12 interactive views".
+
+## Accessibility review
+
+We checked the final site against WCAG 2.1 AA in the browser.
+
+**What we checked**
+
+- Every image has alt text, and every control has an accessible name.
+- There are no duplicate IDs or skipped heading levels.
+- The page has one `h1`, one `main` landmark and `lang="en"`.
+- We computed colour contrast for every visible text element.
+- We used the keyboard only for the skip link, the guess panel and focus visibility.
+
+**What we fixed**
+
+- **Contrast.** Inactive scroll-story cards were dimmed with transparency, which brought their text to about 2:1. They now use a muted colour that passes 4.5:1.
+- **Chapter pages.** They were marked `role="presentation"` even though they hold real content and links. They are now labelled regions ("Part 1: The students"). The count-up number is hidden from screen readers, which get the final value instead.
+- **Guess panel.**
+  - Locking in a guess used to remove the focused button and drop keyboard focus to the top of the page. Focus now moves to the next question, or to the "Start with the students" link.
+  - Results are announced through a live region that persists ("You guessed 45%. Actual: 62.5%.").
+  - The slider announces its value with a percent sign.
+- **Map story caption.** It was rebuilt on every step, so changes could go unannounced. It now sits inside a live region that persists.
+- **Dot field.** Its percentage bracket is visual only, so it is hidden from screen readers. The step cards and the canvas label carry the numbers.
+- **Moving content (WCAG 2.2.2).** The monthly OPT line draws itself for about 24 seconds. On phones its Pause button had been hidden; it is visible again. The bobbing arrow on the chapter pages now stops after three cycles.
+
+**Already in place**
+
+- a skip link
+- visible focus styles
+- reduced-motion handling for every animation
+- data tables behind each chart
+- keyboard access to chart marks
+
+## Making the story readable for newcomers
+
+We reread the page as someone who had never heard of OPT or H-1B.
+
+**What blocked that reader**
+
+- H-1B was never explained anywhere.
+- OPT was defined only inside the non-default "Academic year" tab.
+- The first sentence and the first question used agency terms: "initial approvals" and "employer groups".
+- Five headlines were questions rather than findings.
+- Part 3 never said why we match employer names.
+- The matching scatterplot had lost its "what a dot means" line.
+
+**Changes**
+
+1. **"The system in 30 seconds".** A primer now sits on the cover before any chart. It has three steps, each with its current number and a link to the part that covers it:
+   - Study on an F-1 visa
+   - Work on OPT, for up to a year or three with a STEM degree
+   - Get an employer to file an H-1B petition, where most new H-1Bs are capped at 85,000 a year and universities and nonprofit research groups are exempt
+
+   A note says the steps are separate programs and that the story cannot follow individual people through them. Program facts were checked against USCIS's OPT, STEM OPT and H-1B pages.
+2. **An inline glossary.** Nine terms open a plain-language definition on hover, tap or keyboard focus: OPT, STEM OPT, H-1B, petition, initial approval, employer group, fiscal year, USCIS and ICE/SEVIS. They appear where each term is first used. Definitions are placed inside the screen edges and are read by screen readers.
+3. **Findings as headlines:**
+   - "Every state hosts international students, and there are more than ever."
+   - "Staying to work after graduation has roughly tripled since 2005."
+   - "Sponsors come from 20 industries; education ranks second."
+   - "The biggest OPT employer is not the biggest H-1B sponsor."
+4. **Plain words in visible places:**
+   - The cover, the guess questions, the dot field, the Part 2 page and the closing findings now say "employers" and "new H-1B petitions approved".
+   - The precise terms remain in chart details and methods, one tap away in the glossary.
+   - The share-shift chart is retitled "The same split in exact numbers, for every sponsor size". It has a "How to read it" line explaining the size groups and the two columns.
+5. **"How to read it" lines for the two scatterplots:**
+   - For the employer matches, each dot is an employer, right means more OPT students and up means more H-1B approvals.
+   - For the state scatter, each dot is a state, and both axes grow by multiples of ten.
+6. **Part 3 answers its question.** Of the 200 top OPT employers, 47 match an H-1B sponsor by name. Matching is strict, so the rest are "unknown, not absent".
+7. **No more back-to-back repeats.** Hand-offs that repeated the paragraph just above them now advance the story. For example, "STEM graduates can work on OPT for up to three years instead of one."
+8. **The closing explains its headline.** "Proposals to change H-1B or OPT are often framed around a few large tech companies. The data shows who else they would reach."
+
 ## Evaluation
 
 Desktop and phone layouts were checked at 1512, 768, 390 and 320 pixels. There is no horizontal overflow and no clipped chart labels, and there are no console errors. The frontend test suite grew to 29 passing tests, including three for the dot field: dot totals, the 16.0% share after rounding, and whole-pixel grid layout. The three additions have not yet been tested with participants.

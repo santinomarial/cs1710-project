@@ -36,3 +36,4 @@
   .sponsor-legend i {width:36px;}
 }
 @media(prefers-reduced-motion:reduce){.sponsor-state,.scatter-dot{transition:none;}}
+.scatter-read {margin:2px 0 6px;font:400 12.5px/1.45 var(--sans);color:var(--muted);}

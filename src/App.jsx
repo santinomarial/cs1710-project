@@ -16,22 +16,21 @@ import EmployerComparison from "./components/EmployerComparison";
 import PolicyImplications from "./components/PolicyImplications";
 import ReportCover from "./components/ReportCover";
 import PartDivider from "./components/PartDivider";
+import NextQuestion from "./components/NextQuestion";
+import Term from "./components/Term";
+import SourcesSection from "./components/SourcesSection";
 import FieldsChart, { fieldFacts } from "./components/FieldsChart";
 import SponsorMap from "./atlas/SponsorMap";
 import SponsorDots from "./components/SponsorDots";
 import OptEmployers, { typeSummary } from "./components/OptEmployers";
 import {
   distribution,
-  downloads,
   employers,
   primaryIndustries,
   overlap,
-  manifest,
   nfapUrl,
   number,
   opt,
-  optUrl,
-  validation,
 } from "./data";
 
 const arizonaState = overlap.find(row => row.employer_name === "Arizona State University");
@@ -52,58 +51,6 @@ function Chapter({ children, light = false }) {
   );
 }
 
-const sourceLinks = [
-  ["IIE Open Doors", "Enrollment trends", optUrl, "open_doors_enrollment.xlsx"],
-  [
-    "IIE Open Doors",
-    "Academic levels",
-    "https://opendoorsdata.org/data/international-students/academic-level/",
-    "open_doors_academic_level.xlsx",
-  ],
-  [
-    "IIE Open Doors",
-    "Fields of study",
-    "https://opendoorsdata.org/data/international-students/fields-of-study/",
-    "open_doors_fields.xlsx",
-  ],
-  [
-    "ICE / SEVIS",
-    "2024 annual report",
-    "https://www.ice.gov/doclib/sevis/btn/25_0605_2024-sevis-btn.pdf",
-    "sevis_2024.pdf",
-  ],
-  [
-    "ICE / SEVIS",
-    "2024 top 200 OPT / STEM OPT employers",
-    "https://www.ice.gov/doclib/sevis/btn/2024/2024_Top200_Employers_OPT_STEM_OPT_Students.pdf",
-    "2024_Top200_Employers_OPT_STEM_OPT_Students.pdf",
-  ],
-  [
-    "USCIS",
-    "H-1B Employer Data Hub",
-    "https://www.uscis.gov/tools/reports-and-studies/h-1b-employer-data-hub",
-    "Employer Information (1).csv",
-  ],
-  ["NFAP", "FY2025 H-1B petitions report", nfapUrl, "nfap_fy2025.pdf"],
-  [
-    "BLS",
-    "Occupational Outlook Handbook",
-    "https://www.bls.gov/ooh/",
-    "bls_ooh.html",
-  ],
-  [
-    "Salaries by Ibis",
-    "Selected H-1B wage summaries",
-    "https://salaries.fru.dev/h1b",
-    "fru_h1b.html",
-  ],
-  [
-    "U.S. Department of Labor",
-    "FY2025 Q4 LCA disclosure",
-    "https://www.dol.gov/agencies/eta/foreign-labor/performance",
-    "LCA_Disclosure_Data_FY2025_Q4.xlsx",
-  ],
-];
 
 export default function App() {
   useLayoutEffect(() => {
@@ -157,7 +104,7 @@ export default function App() {
         <section id="opening" tabIndex={-1} aria-label="Introduction"><ReportCover /></section>
 
         <PartDivider part="1" title="The students" figure={number(opt.at(-1).total_international_students)} next="Where they study" photo={partPhotos[1]}>
-          International students in the U.S. in {opt.at(-1).academic_year}, the most Open Doors has recorded. Before asking who sponsors them, start with <b>where they study</b>, <b>what they study</b> and <b>how many stay on to work</b>.
+          International students in the U.S. in {opt.at(-1).academic_year}, the most ever recorded by the Institute of International Education’s Open Doors survey. Before asking who sponsors them, start with <b>where they study</b>, <b>what they study</b> and <b>how many stay on to work</b>.
         </PartDivider>
 
         <StudentAtlas />
@@ -170,12 +117,14 @@ export default function App() {
               <p>In {fieldFacts.first.year}, {Math.round(fieldFacts.mcsShareFirst * 100)}% of international students did. Math and computer science has been the largest field since {fieldFacts.mcsLeaderSince}, ahead of engineering and business. Most of these degrees qualify for the STEM extension of OPT, the work authorization in the next chapter.</p>
             </div>
             <FieldsChart />
+            <NextQuestion href="#growth" lead="That matters for the next step: STEM graduates can work on OPT for up to three years instead of one.">How many stay to work after graduating?</NextQuestion>
           </div>
         </section>
 
         <section className="wrap section" id="growth" tabIndex={-1}>
           <OptChart />
           <details className="section-methods"><summary>What OPT measures & coverage limits</summary><p>The monthly view counts a person once per month across eligible authorization records in the corrected SEVIS fiscal-year files. Authorization can include time between jobs. Reliable continuous coverage ends in September 2022. The academic-year view uses Open Doors survey counts of enrolled students and OPT participants through 2024/25. Its totals for 2020/21–2022/23 also cover students enrolled online outside the U.S. The two sources have different populations and reporting periods. <a href="#sources">See methodology.</a></p></details>
+          <NextQuestion href="#opt-employers" lead={`${number(opt.at(-1).opt_students)} students were on OPT in ${opt.at(-1).academic_year}.`}>Who hires them?</NextQuestion>
         </section>
 
         <section className="section soft-section" id="opt-employers" tabIndex={-1}>
@@ -183,14 +132,14 @@ export default function App() {
             <Chapter>WHERE OPT PARTICIPANTS WORK</Chapter>
             <div className="section-intro">
               <h2>Universities are among<br /> <em>the largest OPT employers.</em></h2>
-              <p>Amazon comes first, but the University of California comes second, and {typeSummary.university.employers} of the 200 names ICE published for calendar 2024 are universities. Look up an employer you know to see where it falls.</p>
+              <p><Term k="ice">ICE</Term> lists the 200 employers with the most students on <Term k="opt">OPT</Term> in 2024. Amazon is first, the University of California second, and {typeSummary.university.employers} of the 200 are universities. Look up an employer you know.</p>
             </div>
             <OptEmployers />
           </div>
         </section>
 
         <PartDivider part="2" title="The sponsors" figure={number(distribution.employers_with_initial_approval)} next="How big they are" photo={partPhotos[2]}>
-          Named employer groups received at least one initial H-1B approval in FY2025. The next three chapters ask <b>how big they are</b>, <b>what they do</b> and <b>where they are</b>.
+          Employers had at least one new H-1B petition approved in fiscal 2025 (October 2024 to September 2025). The next three chapters ask <b>how big they are</b>, <b>what they do</b> and <b>where they are</b>.
         </PartDivider>
 
         <section className="dark-section section" id="employers" tabIndex={-1}>
@@ -200,24 +149,27 @@ export default function App() {
             </Chapter>
             <div className="section-intro">
               <h2>For most sponsors,<br /><em>one approval.</em></h2>
-              <p>USCIS’s FY2025 employer data reaches beyond ICE’s top 200. Of {number(distribution.employers_with_initial_approval)} named groups with initial approvals, {distribution.employer_share_1_to_10_initial_approvals}% had ten or fewer. Compare their share of employers with their share of approvals.</p>
+              <p>Most H-1B sponsors are small. Of the {number(distribution.employers_with_initial_approval)} <Term k="employer">employers</Term> with a new H-1B petition approved in <Term k="fy">FY2025</Term>, {distribution.employer_share_1_to_10_initial_approvals}% had ten or fewer. Scroll to see what that looks like.</p>
             </div>
             <SponsorDots />
             <EmployerDistribution />
             <EmployerTable />
+            <NextQuestion href="#industries" lead="Thousands of small employers sponsor someone, not just a few giants. That raises the obvious question.">What do they do?</NextQuestion>
           </div>
         </section>
 
         <section className="wrap section" id="industries" tabIndex={-1}>
           <Chapter>ACROSS THE ECONOMY</Chapter>
           <div className="industry-photo-intro">
-            <div><h2>Which industries sponsor <em>H-1B petitions?</em></h2>
-            <p>USCIS records initial approvals across {primaryIndustries.filter(d => d.naics_code).length} reported industry sectors. Educational services ranks second, ahead of both manufacturing and information.</p></div>
+            <div><h2>Sponsors come from 20 industries; <em>education ranks second.</em></h2>
+            <p><Term k="uscis">USCIS</Term> records each sponsor’s industry. Professional and technical services, which include tech and consulting firms, lead. Educational services, which include colleges and universities, come second, ahead of manufacturing and information, across {primaryIndustries.filter(d => d.naics_code).length} sectors in all.</p></div>
             <figure><img src={campusPhoto} width="1150" height="669" alt="Old Main on Arizona State University’s Tempe campus."/>
+              <span className="thread-tag">Sponsor 2 of 3 · a university</span>
               <figcaption><span>Arizona State University · <a href={`#compare-${arizonaState.uscis_employer_group_id}`}>{number(arizonaState.h1b_initial_approvals)} initial H-1B approvals in FY{arizonaState.h1b_fiscal_year} ↗</a></span>
                 <span>Old Main, 2021 · <a href="https://commons.wikimedia.org/wiki/File:2021_Arizona_State_University,_Tempe_Campus,_Old_Main.jpg">Beyond My Ken</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> · Cropped view</span></figcaption></figure>
           </div>
           <IndustryChart />
+          <NextQuestion href="#geography" lead="Hospitals, schools and manufacturers sit in the top five alongside tech and consulting firms.">Where are these sponsors?</NextQuestion>
         </section>
 
         <section className="section soft-section" id="geography" tabIndex={-1}>
@@ -225,8 +177,9 @@ export default function App() {
             <Chapter>WHERE SPONSORS ARE</Chapter>
             <div className="industry-photo-intro photo-left">
               <div><h2>Sponsors file from<br /> <em>every state.</em></h2>
-              <p>California, Texas and New York lead, but even Vermont had 31 named employer groups with an initial approval. Compare each state’s sponsors with the international students it hosts. A state you picked on the student map stays selected here.</p></div>
+              <p>California, Texas and New York lead, but even Vermont had 31 employers with a new H-1B petition approved. Compare each state’s sponsors with the international students it hosts. A state you picked on the student map stays selected here.</p></div>
               <figure><img src={fordPhoto} width="1150" height="529" alt="Rooftops of Ford’s Rouge truck plant in Dearborn, Michigan, with the Ford logo on a rooftop structure."/>
+                <span className="thread-tag">Sponsor 3 of 3 · a carmaker</span>
                 <figcaption><span>Ford Motor Company, Michigan · {number(ford.initial_approvals)} initial H-1B approvals in FY{ford.fiscal_year} (<a href={nfapUrl}>NFAP</a>)</span>
                   <span>Rouge F-150 plant, Dearborn, 2015 · <a href="https://commons.wikimedia.org/wiki/File:Ford_F-150_Rouge_Plant_-_panoramio.jpg">Aaron Zhu</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a> · Cropped view</span></figcaption></figure>
             </div>
@@ -235,17 +188,18 @@ export default function App() {
         </section>
 
         <PartDivider part="3" title="The same names, two records" figure={overlap.length} next="Who ranks first?" photo={partPhotos[3]}>
-          Employers whose names we could match between ICE’s OPT list and USCIS’s H-1B records. Matching names is not tracing people: the two sources count <b>different events in different periods</b>.
+          Of the 200 employers with the most students on OPT, this many can be matched by name to an H-1B sponsor. Matching is strict, so the rest are <b>unknown, not absent</b>. A shared name is not a traced person: the lists count different things in different years.
         </PartDivider>
 
         <EmployerStory />
+        <NextQuestion href="#comparison" lead="One name can rank first on one list and fourteenth on the other.">Look up any of the 47 yourself.</NextQuestion>
 
         <section className="soft-section section" id="comparison" tabIndex={-1}>
           <div className="wrap">
             <Chapter>EMPLOYER NAME MATCHES</Chapter>
             <div className="section-intro">
               <h2>Find an employer.<br /> <em>Read both records.</em></h2>
-              <p>Search the accepted employer names, switch between OPT measures, or inspect the original ICE and USCIS records for any point.</p>
+              <p>Search any of the 47 names, or click a point, to read both source records side by side.</p>
             </div>
             <EmployerComparison />
           </div>
@@ -262,94 +216,7 @@ export default function App() {
         <section className="sources-section section" id="sources" tabIndex={-1}>
           <div className="wrap">
             <Chapter>DATA SOURCES & METHODOLOGY</Chapter>
-            <div className="sources-heading">
-              <h2>Sources &amp; methods.</h2>
-              <p>
-                Use the original releases and cleaned tables to check the figures.
-              </p>
-            </div>
-            <div className="sources-grid">
-              <a className="source-card" href="https://github.com/Institute-for-Progress/OPT-observatory">
-                <div><span className="eyebrow">ICE SEVIS · Institute for Progress</span><span aria-hidden="true">↗</span></div>
-                <h3>Monthly OPT authorizations</h3>
-                <span className="source-status available">October 2005–September 2022 · corrected January 2026 release</span>
-              </a>
-              {sourceLinks.map(([publisher, title, url, file]) => {
-                const record = manifest.find((d) => d.file === file);
-                const available = ["downloaded", "provided_local"].includes(record?.status);
-                return (
-                  <a className="source-card" key={file} href={url}>
-                    <div>
-                      <span className="eyebrow">{publisher}</span>
-                      <span aria-hidden="true">↗</span>
-                    </div>
-                    <h3>{title}</h3>
-                    <span
-                      className={`source-status ${available ? "available" : ""}`}
-                    >
-                      {available
-                        ? record.status === "provided_local"
-                          ? "User-provided original · verified checksum"
-                          : file === "fru_h1b.html"
-                          ? "Archived reference only"
-                          : "Original downloaded"
-                        : "Download blocked · HTTP 403"}
-                    </span>
-                  </a>
-                );
-              })}
-            </div>
-            <details className="method-detail">
-              <summary>
-                Definitions, coverage & limitations <span>+</span>
-              </summary>
-              <ul>
-                <li>
-                  Open Doors uses academic years. USCIS and NFAP use federal fiscal
-                  years; FY2025 runs October 2024–September 2025. ICE employer records
-                  cover calendar 2024. These periods are not interchangeable.
-                </li>
-                <li>
-                  Initial H-1B approvals include new and concurrent employment.
-                  Continuing approvals include extensions, amendments, and
-                  changes of employer. Approval counts do not equal unique
-                  workers.
-                </li>
-                <li>
-                  Names retain the source spelling. Comparison keys normalize
-                  case, spacing, punctuation, and ampersands; no fuzzy matching
-                  or parent-company mergers have been applied. NFAP’s own entity
-                  aggregation remains part of its source methodology.
-                </li>
-                <li>
-                  Missing observations stay missing. Blank values are not zero.
-                  The fields-of-study extract uses only broad categories,
-                  avoiding double-counting their detailed subcategories.
-                </li>
-                {validation.warnings.map((note) => (
-                  <li key={note}>{note}</li>
-                ))}
-              </ul>
-            </details>
-            <details className="method-detail">
-              <summary>
-                Download the cleaned datasets{" "}
-                <span>{downloads.length} CSVs</span>
-              </summary>
-              <div className="download-list">
-                {downloads.map((d) => (
-                  <a key={d.name} href={d.url} download={d.name}>
-                    <span>{d.name}</span>
-                    <span>{validation.datasets[d.name].rows} rows ↓</span>
-                  </a>
-                ))}
-              </div>
-              <p className="small">
-                Unavailable datasets are omitted, not populated with
-                placeholders. The repository includes original downloads,
-                checksums, cleaning scripts, and validation tests.
-              </p>
-            </details>
+            <SourcesSection />
           </div>
         </section>
       </main>

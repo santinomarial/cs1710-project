@@ -14,8 +14,6 @@ const short = {
 };
 
 export default function IndustryChart() {
-  const [mode, setMode] = useState("count");
-  const [query, setQuery] = useState("");
   const [all, setAll] = useState(false);
   const [selected, setSelected] = useState("61");
   const [hovered, setHovered] = useState(null);
@@ -24,19 +22,19 @@ export default function IndustryChart() {
   const inView = useChartInView(ref);
   const [grown, setGrown] = useState(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   useEffect(() => { if (inView) setGrown(true); }, [inView]);
-  const rows = industryRows(data, { query, all, sort: "count" });
+  const rows = industryRows(data, { query: "", all, sort: "count" });
   const active = data.find(d => d.naics_code === (hovered ?? selected));
   const missing = data.find(d => !d.naics_code);
   const total = data.reduce((sum, d) => sum + d.initial_approvals, 0);
   const mobile = width < 580;
-  const measure = d => mode === "count" ? d.initial_approvals : nationalShare(d, data);
-  const x = scaleLinear().domain([0, max(data, measure)]).nice().range([mobile ? 12 : 255, width - 58]);
+  const measure = d => d.initial_approvals;
+  const x = scaleLinear().domain([0, max(data, measure)]).nice().range([mobile ? 12 : 255, width - 96]);
   const rowHeight = mobile ? 72 : 44;
   const plotBottom = 24 + rows.length * rowHeight;
   const y = scaleBand().domain(rows.map(d => d.naics_code)).range([24, plotBottom]).paddingInner(.12);
-  const label = mode === "count" ? "Initial approvals (petitions)" : "Share of all initial approvals (%)";
-  const display = d => mode === "count" ? number(d.initial_approvals) : `${measure(d).toFixed(1)}%`;
-  const reset = () => { setQuery(""); setAll(false); setHovered(null); };
+  const label = "Initial approvals (petitions) · share of the national total";
+  const display = d => `${number(d.initial_approvals)} · ${nationalShare(d, data).toFixed(0)}%`;
+  const reset = () => { setAll(false); setHovered(null); };
   return <figure className="interactive-figure" aria-labelledby="industry-title">
     <ChartMeta source="USCIS Employer Data Hub" href={data[0].source_url} period="FY2025 · Oct 2024–Sep 2025" unit="Initial approved petitions (new + new concurrent employment)" />
     <div className="stat-ribbon">
@@ -44,19 +42,12 @@ export default function IndustryChart() {
       <div><strong>{data.filter(d => d.naics_code).length}</strong><span>reported industry sectors</span></div>
       <div><strong>{number(missing.initial_approvals)}</strong><span>industry not reported</span></div>
     </div>
-    <div className="viz-controls">
-      <div className="segmented" role="group" aria-label="Industry measure">
-        <button aria-pressed={mode === "count"} onClick={() => setMode("count")}>Approvals</button>
-        <button aria-pressed={mode === "share"} onClick={() => setMode("share")}>National share (%)</button>
-      </div>
-      <label className="control-label search-control">Find an industry<input type="search" placeholder="Name or NAICS code" value={query} onChange={e => { setQuery(e.target.value); setHovered(null); }} /></label>
-    </div>
     <div className="viz-split">
       <div className="plot-card" ref={ref}>
         <div className="plot-heading"><h3 id="industry-title">Professional services lead; education follows.</h3><span>{rows.length} of 20 sectors</span></div>
         <p className="interaction-hint">Hover or focus to preview. Click or Enter to pin a sector.</p>
         {rows.length ? <svg className={`industry-chart evidence-chart ${grown ? "" : "pre"}`} viewBox={`0 0 ${width} ${plotBottom + 70}`} role="group" aria-label={`Industry ranked bars: ${label}`}>
-          {x.ticks(mobile ? 3 : 4).map(t => <g key={t} aria-hidden="true"><line className="viz-grid" x1={x(t)} x2={x(t)} y1="20" y2={plotBottom} /><text x={x(t)} y={plotBottom + 24} textAnchor="middle">{mode === "count" ? (t ? `${t / 1000}k` : "0") : `${t}%`}</text></g>)}
+          {x.ticks(mobile ? 3 : 4).map(t => <g key={t} aria-hidden="true"><line className="viz-grid" x1={x(t)} x2={x(t)} y1="20" y2={plotBottom} /><text x={x(t)} y={plotBottom + 24} textAnchor="middle">{t ? `${t / 1000}k` : "0"}</text></g>)}
           {rows.map((d, rank) => {
             const yy = y(d.naics_code); const barY = yy + (mobile ? 28 : 9);
             return <g key={d.naics_code} role="button" tabIndex="0" aria-pressed={selected === d.naics_code} aria-controls="industry-detail"
@@ -70,7 +61,7 @@ export default function IndustryChart() {
             </g>;
           })}
           <text x={width / 2} y={plotBottom + 55} textAnchor="middle" className="axis-caption">{label}</text>
-        </svg> : <div className="empty-state"><h4>No industry matches “{query}”.</h4><button onClick={reset}>Reset industry filters</button></div>}
+        </svg> : <div className="empty-state"><h4>No industries to show.</h4><button onClick={reset}>Reset</button></div>}
         {hovered !== null && active && <Tooltip><strong>{active.industry}</strong><span>{number(active.initial_approvals)} initial approvals · {nationalShare(active, data).toFixed(1)}% nationally</span><span>NAICS {active.naics_code} · FY2025 · petitions, not unique workers</span></Tooltip>}
         <button className="quiet-button" onClick={() => setAll(!all)} aria-pressed={all}>{all ? "Show top 10" : "View all 20 sectors"} {all ? "−" : "+"}</button>
       </div>

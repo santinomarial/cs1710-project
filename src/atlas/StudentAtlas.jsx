@@ -2,10 +2,11 @@ import { memo, useCallback, useEffect, useRef, useState } from "react";
 import { extent, format, line, scaleLinear, scaleSqrt } from "d3";
 import { playbackPosition } from "./playback";
 import atlas from "./host-states.json";
-import { useChartWidth, useChartInView } from "../components/ChartPrimitives";
+import { ChartMeta, useChartWidth, useChartInView } from "../components/ChartPrimitives";
 import { prefersReducedMotion, useScrollStep } from "../components/useScrollStep";
 import { number, opt } from "../data";
 import { setSelectedState, useSelectedState } from "./selection";
+import NextQuestion from "../components/NextQuestion";
 import "./StudentAtlas.css";
 
 const { years, states } = atlas;
@@ -185,9 +186,10 @@ export default function StudentAtlas() {
   return <section className="student-atlas" id="atlas" tabIndex={-1} aria-labelledby="atlas-title"><div className="atlas-wrap">
     <div className="chapter">WHERE THEY STUDY</div>
     <header className="atlas-head">
-      <h2 id="atlas-title">Where do international <em>students study?</em></h2>
+      <h2 id="atlas-title">Every state hosts international students, <em>and there are more than ever.</em></h2>
       {scrolly ? <p>A decade of enrollment, state by state. Scroll to move through it, or pick any state to follow its trend.</p> : <p>In {years[0].year}, <b>{hostStateCounts[0]} states</b> hosted at least {number(threshold)} international students each. That number fell to <b>{hostStateCounts[lowIndex]}</b> in {years[lowIndex].year}, during the pandemic, then rebounded: by {years[last].year}, <b>{hostStateCounts[last]} states</b> reached that mark.</p>}
     </header>
+    <ChartMeta source="IIE Open Doors · state tables" href={atlas.sources[current.source].url} period={`Academic years ${years[0].year}–${years[last].year}`} unit="International students by host state" />
     <div className={scrolly ? "atlas-scrolly" : ""}>
     <div className="atlas-pin">
     <div className="atlas-stage" ref={stage}>
@@ -196,7 +198,7 @@ export default function StudentAtlas() {
         <div className="atlas-map-key"><span><i/> Circle area shows student count</span>{!selected && <span><i className="large-host-key"/> {number(threshold)} or more</span>}<span>50 states and Washington, D.C.</span></div>
       </figure>
       <aside className="atlas-inspector">
-        {story && <div className="atlas-story" key={step} aria-live="polite"><span>{step + 1} / {storySteps.length} · {story.label}</span><p>{story.text}</p></div>}
+        {story && <div aria-live="polite"><div className="atlas-story" key={step}><span>{step + 1} / {storySteps.length} · {story.label}</span><p>{story.text}</p></div></div>}
         <p className="atlas-period">Academic year</p><div className="atlas-year">{current.year}</div>
         <p className="atlas-national">{number(national.get(current.year))} international students nationwide</p>
         <label htmlFor="atlas-state">Explore a location</label>
@@ -224,5 +226,6 @@ export default function StudentAtlas() {
     {scrolly && <div className="atlas-markers" aria-hidden="true">{storySteps.map((s, i) => <div key={i} ref={el => { markers.current[i] = el; }}/>)}</div>}
     </div>
     <p className="atlas-sources">The national total includes U.S. territories that report to IIE. Totals include OPT participants. For 2020/21–2022/23, coverage also includes students enrolled online from abroad. Alaska and Hawaii appear as insets. <a href={atlas.sources[current.source].url+"#page="+(selected ? atlas.sources[current.source].statePages[selected] : Math.min(...Object.values(atlas.sources[current.source].statePages)))}>State source table ↗</a> · <a href={census}>Census boundaries ↗</a></p>
+    <NextQuestion href="#fields" lead="International students are spread across every state, not only the coasts.">What do they study?</NextQuestion>
   </div></section>;
 }

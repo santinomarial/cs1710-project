@@ -3,9 +3,10 @@
 .dots-steps {grid-column:1;padding:8vh 0 18vh;}
 .dots-sticky {grid-column:2;grid-row:1;align-self:start;position:sticky;top:max(76px,calc(50vh - 240px));min-width:0;}
 .dots-card {min-height:72vh;display:flex;align-items:center;}
-.dots-card p {margin:0;padding:18px 20px;border-left:3px solid rgba(255,255,255,.18);border-radius:0 12px 12px 0;background:rgba(255,255,255,.04);font:400 clamp(16px,1.4vw,20px)/1.45 var(--sans);color:#f2f7ff;opacity:.38;transition:opacity .4s ease,border-color .4s ease,background .4s ease;}
-.dots-card.active p {opacity:1;border-left-color:#ff8993;background:rgba(255,255,255,.07);}
-.dots-card p > span {display:block;margin-bottom:6px;font:500 11px var(--mono);letter-spacing:.08em;color:#a9bfdc;}
+.dots-card p {margin:0;padding:18px 20px;border-left:3px solid rgba(255,255,255,.18);border-radius:0 12px 12px 0;background:rgba(255,255,255,.04);font:400 clamp(16px,1.4vw,20px)/1.45 var(--sans);color:#a9bfdc;transition:color .4s ease,border-color .4s ease,background .4s ease;}
+.dots-card.active p {color:#f2f7ff;border-left-color:#ff8993;background:rgba(255,255,255,.07);}
+.dots-card:not(.active) b,.dots-card:not(.active) b.pink {color:#c3d8f3;}
+.dots-card p > span:first-child {display:block;margin-bottom:6px;font:500 11px var(--mono);letter-spacing:.08em;color:#a9bfdc;}
 .dots-card b {font-weight:700;color:#fff;}
 .dots-card b.pink {color:#ff8993;}
 .sponsor-dots .dots-controls {background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.2);flex-wrap:wrap;margin-bottom:6px;}
@@ -33,7 +34,6 @@
   .dots-steps {grid-column:1;grid-row:2;position:relative;z-index:1;padding:4vh 0 22vh;}
   .dots-card {min-height:60vh;align-items:flex-start;}
   .dots-card p {background:#1b3a63;border-radius:12px;border-left-width:3px;box-shadow:0 10px 30px -12px rgba(0,0,0,.6);}
-  .dots-card:not(.active) p {opacity:.85;}
   .dots-key span:last-child {margin-left:0;}
 }
 @media(max-width:560px){
@@ -44,3 +44,10 @@
   .dots-key {font-size:11px;gap:2px 12px;}
 }
 @media(prefers-reduced-motion:reduce){.dots-bracket,.dots-card p{transition:none;}}
+/* Source row spans the figure above the pinned graphic, in light text for the navy section. */
+.sponsor-dots > .chart-meta {grid-column:1/-1;grid-row:1;margin-bottom:4px;color:#c3d8f3;border-color:rgba(255,255,255,.2);}
+.sponsor-dots > .chart-meta a {color:#f2f7ff;}
+.sponsor-dots > .chart-meta b {color:#f2f7ff;}
+.sponsor-dots .dots-steps {grid-row:2;}
+.sponsor-dots .dots-sticky {grid-row:2;}
+@media(max-width:900px){.sponsor-dots .dots-sticky {grid-row:2;} .sponsor-dots .dots-steps {grid-row:3;}}

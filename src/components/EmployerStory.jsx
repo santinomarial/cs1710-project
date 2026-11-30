@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { number, overlap } from "../data";
 import EmployerStagePlot from "./EmployerStagePlot";
+import { ChartMeta } from "./ChartPrimitives";
 import "./EmployerStory.css";
 
 const measures = {
@@ -48,10 +49,11 @@ export default function EmployerStory() {
       <header className="crossing-intro">
         <div>
         <div className="chapter">EMPLOYER RANKINGS</div>
-        <h2 id="rank-title">Who ranks <em>first?</em></h2>
+        <h2 id="rank-title">The biggest OPT employer is not <em>the biggest H-1B sponsor.</em></h2>
         </div>
         <p>Among the {rows.length} matched names, <b>Arizona State University</b> leads in OPT participation and <b>Infosys</b> leads in H-1B approvals. The two lists rank employers very differently.</p>
       </header>
+      <ChartMeta source="ICE / SEVIS and USCIS" href={selected.uscis_source_url} period="Calendar 2024 (OPT) · FY2025 (H-1B)" unit="Rank among the 47 matched employers" />
       <div className="crossing-tools" role="group" aria-label="Explore employer rankings">
         {views.map(([key,label]) => <button key={key} aria-pressed={view === key} onClick={() => changeView(key)}>{label}</button>)}
       </div>
@@ -87,7 +89,7 @@ export default function EmployerStory() {
       {view === "network" && <label className="align-control"><input type="checkbox" checked={aligned} onChange={e => setAligned(e.target.checked)}/> Align both ends by OPT rank</label>}
     </div>
     <div className="rank-notes">
-      <p className="rank-caveat">Ranks cover {rows.length} names matched across ICE’s top 200 and USCIS records. ICE counts student participation. USCIS counts approved petitions. A shared name cannot establish legal identity or trace an individual student. <a href={selected.source_url}>ICE, calendar 2024</a> · <a href={selected.uscis_source_url}>USCIS, FY2025</a></p>
+      <p className="rank-caveat">ICE counts students on OPT; USCIS counts approved petitions. <a href={selected.source_url}>ICE, calendar 2024</a> · <a href={selected.uscis_source_url}>USCIS, FY2025</a></p>
     </div>
   </section>;
 }

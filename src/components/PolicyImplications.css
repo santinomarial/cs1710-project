@@ -33,3 +33,15 @@
 .policy-open p {margin:0 0 8px;max-width:74ch;font-size:15px;line-height:1.5;}
 .policy-open p.policy-limit {font-size:13px;color:var(--muted);}
 @media(max-width:760px){.policy-open {grid-template-columns:1fr;gap:12px;}}
+
+/* Bookend: the opening guess, answered again with everything the reader has now seen. */
+.policy-recap {display:grid;grid-template-columns:minmax(180px,.7fr) minmax(0,1.6fr) minmax(180px,.9fr);align-items:center;gap:14px clamp(20px,3vw,48px);margin:clamp(24px,3vw,40px) 0;padding:clamp(18px,2.4vw,30px);border-radius:var(--radius,16px);background:var(--navy);color:#fff;}
+.policy-recap-lead {margin:0;font:700 clamp(20px,1.8vw,26px)/1.2 var(--headline,var(--display));}
+.policy-recap > div {display:grid;grid-template-columns:1fr 1fr;gap:18px;}
+.policy-recap > div > div {display:grid;gap:2px;}
+.policy-recap strong {font:700 clamp(32px,3.4vw,52px)/1 var(--headline,var(--display));color:#ffb1ba;}
+.policy-recap > div > div:first-child strong {color:#fff;}
+.policy-recap span {font:400 13.5px/1.4 var(--sans);color:#d5e4fa;}
+.policy-recap small {font:600 11px var(--mono);letter-spacing:.04em;color:#ffb1ba;text-transform:uppercase;}
+.policy-recap > p {margin:0;font:400 15px/1.5 var(--sans);color:#d5e4fa;}
+@media(max-width:860px){.policy-recap {grid-template-columns:1fr;}}

@@ -14,15 +14,6 @@
   font: 650 clamp(23px, 2.4vw, 32px)/1.15 var(--display);
   letter-spacing: -.035em;
 }
-.comparison-mode a { padding-block: 12px; font-size: 13px; color: var(--sage); }
-
-.comparison-scope {
-  max-width: 87ch;
-  margin: 0 0 20px;
-  color: var(--muted);
-  font-size: 14px;
-  line-height: 1.55;
-}
 
 .comparison-story .plot-unit { margin-top: 0; }
 .comparison-story .comparison-attribution {
@@ -36,3 +27,5 @@
   .comparison-mode { align-items: start; flex-direction: column; }
   .comparison-story .comparison-attribution { display: grid; }
 }
+.comparison-read {max-width:80ch;margin:0 0 16px;font:400 14px/1.5 var(--sans);color:var(--muted);}
+.comparison-read b {color:var(--ink);}

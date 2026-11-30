@@ -36,11 +36,11 @@ export default function PartDivider({ part, title, figure, next, photo, children
     return () => { observer.disconnect(); cancelAnimationFrame(frame); };
   }, []);
 
-  return <div ref={ref} className={`part-divider ${arrived ? "arrived" : ""} ${target ? "" : "no-figure"} ${photo ? "has-photo" : ""}`} role="presentation">
+  return <div ref={ref} className={`part-divider ${arrived ? "arrived" : ""} ${target ? "" : "no-figure"} ${photo ? "has-photo" : ""}`} role="region" aria-label={`Part ${part}: ${title}`}>
     {photo && <><img className="part-photo" src={photo.src} alt="" loading="lazy" decoding="async" style={{ objectPosition: photo.position ?? "50% 50%" }}/><div className="part-shade"/></>}
     <div className="part-inner">
       <p className="part-kicker"><span>Part {part}</span>{title}</p>
-      {target && <strong className="part-figure" aria-label={target}>{shown}</strong>}
+      {target && <strong className="part-figure"><span aria-hidden="true">{shown}</span><span className="sr-only">{target}</span></strong>}
       <p className="part-text">{children}</p>
     </div>
     {photo && <p className="part-credit">{photo.credit}</p>}

@@ -2,10 +2,11 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { brushX, csvParse, extent, line, max, scaleLinear, select } from "d3";
 import monthlyCsv from "../../data/processed/opt_monthly_authorizations.csv?raw";
 import { number } from "../data";
-import { useChartWidth } from "./ChartPrimitives";
+import { ChartMeta, useChartWidth } from "./ChartPrimitives";
 import { useOptPlayback } from "./useOptPlayback";
 import { prefersReducedMotion, useScrollStep } from "./useScrollStep";
 import "./Scrolly.css";
+import Term from "./Term";
 
 const monthFormat = new Intl.DateTimeFormat("en-US", { month: "long", year: "numeric", timeZone: "UTC" });
 const shortFormat = new Intl.DateTimeFormat("en-US", { month: "short", year: "numeric", timeZone: "UTC" });
@@ -122,18 +123,12 @@ export default function MonthlyOptChart() {
     if (first.current) { first.current = false; return; }
     zoomTo(steps[step].range);
   }, [step]);
-  const goTo = i => {
-    const box = cardRefs.current[i]?.firstChild;
-    if (!box) return;
-    const r = box.getBoundingClientRect();
-    window.scrollTo({ top: r.top + r.height / 2 + window.scrollY - window.innerHeight * .5, behavior: prefersReducedMotion() ? "auto" : "smooth" });
-  };
 
   const dot = Math.max(view.x1 - view.x0, 1) < 80 ? (narrow ? 2 : 3) : (narrow ? 1 : 1.8);
   return <article className="opt-feature">
     <header className="opt-lede opt-monthly-lede">
-      <h2>How many students held OPT authorization?</h2>
-      <p>Each point counts F-1 students whose post-completion or STEM OPT authorization covered at least one day that month. Scroll to move through the record.</p>
+      <h2>Staying to work after graduation has roughly tripled since 2005.</h2>
+      <p>Each point is the number of international graduates allowed to work on <Term k="opt">OPT</Term> or <Term k="stem">STEM OPT</Term> that month. Scroll to move through the record.</p>
     </header>
     <div className="scrolly opt-scrolly">
       <div className="scrolly-steps">
@@ -142,6 +137,7 @@ export default function MonthlyOptChart() {
         </div>)}
       </div>
       <div className="scrolly-sticky" ref={stickyRef}>
+        <ChartMeta source="ICE SEVIS · OPT Observatory" href={source} period={`Monthly · ${months[0].label}–${months[last].label}`} unit="Students with active OPT or STEM OPT authorization" />
         <div className="opt-graphic" ref={ref}>
           <div className="opt-axis-note">Students with active authorization</div>
           <svg className="opt-stage" viewBox={`0 0 ${width} 270`} role="img" aria-label="Monthly F-1 students with post-completion or STEM OPT authorization, October 2005 through September 2022. Use the month slider or data table for exact counts.">
@@ -166,8 +162,7 @@ export default function MonthlyOptChart() {
           </svg>
           <div className="opt-context">
             <div className="opt-context-head"><span>{zoomed ? <>Showing {months[domain[0]].label} – {months[domain[1]].label} · y-axis fitted to this window</> : "Drag across the strip to zoom into any period"}</span>
-              <div className="opt-presets" role="group" aria-label="Jump to a step">{steps.map((s, i) =>
-                <button key={s.label} type="button" aria-pressed={domain[0] === s.range[0] && domain[1] === s.range[1]} onClick={() => goTo(i)}>{s.label}</button>)}</div>
+              {zoomed && <div className="opt-presets"><button type="button" onClick={() => zoomTo([0, last])}>Show all years</button></div>}
             </div>
             <svg viewBox={`0 0 ${width} 46`} className="opt-context-strip" aria-hidden="true">
               <path d={contextPath} className="opt-context-line"/>

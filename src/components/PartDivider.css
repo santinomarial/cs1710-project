@@ -15,7 +15,7 @@
 .part-divider.no-figure .part-inner {grid-template-areas:"kicker kicker" "text text";}
 .part-divider.no-figure .part-text {max-width:24ch;font:650 clamp(34px,5.2vw,78px)/1.04 var(--display);letter-spacing:-.035em;color:#fff;}
 .part-next {position:absolute;left:0;right:0;bottom:clamp(14px,3vh,28px);margin:0;display:flex;justify-content:center;align-items:center;gap:10px;font:500 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:#a9bfdc;}
-.part-next span {font-size:15px;animation:part-bob 2s ease-in-out infinite;}
+.part-next span {font-size:15px;animation:part-bob 2s ease-in-out 3;}
 @keyframes part-bob {50% {transform:translateY(4px);}}
 
 /* Background photo: darkened, desaturated, and settling slowly into place as the page arrives. */

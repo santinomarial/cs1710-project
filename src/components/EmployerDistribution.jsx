@@ -20,10 +20,10 @@ export default function EmployerDistribution() {
   const layout = shareShiftLayout(bins, 40, H - 12);
   return (
     <figure className="distribution-panel" aria-labelledby="distribution-heading">
-      <div className="distribution-heading"><h3 id="distribution-heading">Share of employer groups vs. share of approvals, by approvals per group</h3></div>
+      <div className="distribution-heading"><h3 id="distribution-heading">The same split in exact numbers, for every sponsor size</h3></div>
       <ChartMeta source="USCIS Employer Data Hub" href={total.source_url} period="FY2025 · Oct 2024–Sep 2025" unit="Approved initial petitions, not applications filed or unique workers" />
       <p className="distribution-instruction" id="distribution-instruction">
-        Left: each bin’s share of the {number(total.population_employers)} named employer groups. Right: its share of the {number(total.population_initial_approvals)} initial approvals. Hover or focus a band to preview; click or press Enter to pin it.
+        <b>How to read it:</b> sponsors are grouped by how many petitions they had approved (1, 2–5, 6–10 and so on). The left column shows each size group’s share of the {number(total.population_employers)} employers; the right column, its share of the {number(total.population_initial_approvals)} approvals. A ribbon joins the two. Hover a band to preview; click or press Enter to pin it.
       </p>
       <div className="distribution-plot" ref={chartRef}>
       <svg viewBox={`0 0 ${width} ${H}`} className="distribution-chart share-shift" role="group"
@@ -64,7 +64,7 @@ export default function EmployerDistribution() {
         <strong>{preview ? "Preview" : "Pinned"}: employer groups with {active.bin_label} initial approval{active.bin_label === "1" ? "" : "s"}</strong>
         <p>{number(active.employer_count)} groups ({percentage(active.employer_share_percent)} of {number(total.population_employers)})
           account for {number(active.initial_approvals)} approvals ({percentage(active.approval_share_percent)} of {number(total.population_initial_approvals)}).</p>
-        <span>Initial = new employment + new concurrent employment. Continuing categories are excluded. Approved petitions are not unique workers.</span>
+        <span>Counts new H-1B jobs only: a first hire or an added second job. Renewals and job changes are left out. These are approved petitions, not unique workers.</span>
       </div>
       <figcaption id="distribution-limits" className="distribution-limits">Population: named employer groups with positive initial approvals. Excludes {number(total.excluded_unnamed_initial_approvals)} approvals in {number(total.excluded_unnamed_records)} unnamed records; these remain in the downloads.</figcaption>
       <details className="distribution-methods"><summary>Counting rules & national totals</summary>

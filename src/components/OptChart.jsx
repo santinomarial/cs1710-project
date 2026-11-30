@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { area } from "d3";
 import { opt, number, optUrl } from "../data";
 import { optLayout, optSeries } from "../optLayout";
-import { useChartWidth } from "./ChartPrimitives";
+import { ChartMeta, useChartWidth } from "./ChartPrimitives";
 import MonthlyOptChart from "./MonthlyOptChart";
 import { useOptPlayback } from "./useOptPlayback";
 import "./OptChart.css";
@@ -80,6 +80,7 @@ function AcademicOptChart() {
         <button key={item.key} aria-pressed={step === i} onClick={() => restart(i, start)}>{item.label}</button>)}</div>
       <h2>{title}</h2><p>{annual ? annualNarratives[step] : narratives[step]}</p>
     </header>
+    <ChartMeta source="IIE Open Doors" href={optUrl} period={`Academic years ${first.academic_year}–${last.academic_year}`} unit="Students: OPT participants, enrolled, and the total" />
     <div className="opt-graphic" ref={ref}>
       <div className="opt-measure">
         <div className="opt-axis-note">{annual ? "Change from the previous academic year (%)" : `Multiple of each series’ ${first.academic_year} count`}</div>

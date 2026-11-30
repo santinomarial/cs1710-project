@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef } from "react";
 import { employerDistribution, number } from "../data";
 import { dotCounts, gridFor, particles } from "../dotField";
-import { useChartWidth } from "./ChartPrimitives";
+import { ChartMeta, useChartWidth } from "./ChartPrimitives";
 import { useScrollStep } from "./useScrollStep";
+import Term from "./Term";
 import "./SponsorDots.css";
 
 const PINK = "#ff8993";
@@ -34,7 +35,7 @@ export default function SponsorDots() {
   const grid = useMemo(() => gridFor(Math.max(totalE, counts.approvals.reduce((a, b) => a + b, 0)), width, targetHeight), [totalE, counts, width, targetHeight]);
 
   const steps = [
-    { label: "Every sponsor", text: <><b>{number(single.population_employers)}</b> named employer groups received an initial H-1B approval in FY{single.fiscal_year}. Each dot is one group.</> },
+    { label: "Every sponsor", text: <><b>{number(single.population_employers)}</b> <Term k="employer">employers</Term> had at least one new H-1B petition approved in FY{single.fiscal_year}. Each dot is one employer.</> },
     { label: "One approval", text: <><b className="pink">{number(single.employer_count)}</b> of them, <b className="pink">{single.employer_share_percent.toFixed(1)}%</b>, received exactly one approval.</> },
     { label: "Count approvals", text: <>Now each dot is <b>{counts.perDot} approvals</b> instead. The same single-approval groups hold <b className="pink">{single.approval_share_percent.toFixed(1)}%</b> of the {number(single.population_initial_approvals)} approvals.</> },
   ];
@@ -84,38 +85,29 @@ export default function SponsorDots() {
     return () => cancelAnimationFrame(frame);
   }, [step, width, grid]);
 
-  const choose = i => {
-    const box = cardRefs.current[i]?.firstChild;
-    if (!box) return;
-    const r = box.getBoundingClientRect();
-    const target = r.top + r.height / 2 + window.scrollY - window.innerHeight * .5;
-    window.scrollTo({ top: target, behavior: reduced() ? "auto" : "smooth" });
-  };
   const pinkCount = step === 2 ? counts.approvals[0] : counts.employers[0];
   const pinkWidth = Math.ceil(pinkCount / grid.rows) * grid.pitch;
   const share = step === 2 ? single.approval_share_percent : single.employer_share_percent;
 
   return <figure className="sponsor-dots">
+    <ChartMeta source="USCIS Employer Data Hub" href={single.source_url} period="FY2025 · Oct 2024–Sep 2025" unit={`Employers (1 per dot), then approved new petitions (${counts.perDot} per dot)`} />
     <div className="dots-steps">
       {steps.map((s, i) => <div key={s.label} className={`dots-card ${step === i ? "active" : ""}`} data-step={i} ref={el => { cardRefs.current[i] = el; }}>
         <p><span>{i + 1} / {steps.length}</span>{s.text}</p>
       </div>)}
     </div>
     <div className="dots-sticky" ref={stickyRef}>
-      <div className="dots-controls segmented" role="group" aria-label="Jump to a step">
-        {steps.map((s, i) => <button key={s.label} type="button" aria-pressed={step === i} onClick={() => choose(i)}><span>{i + 1}</span>{s.label}</button>)}
-      </div>
       <div className="dots-stage" ref={boxRef}>
-        <div className={`dots-bracket ${step >= 1 ? "on" : ""}`} style={{ width: Math.max(pinkWidth, 40) }}>
-          <b>{share.toFixed(1)}%</b><span>{step === 2 ? "of approvals" : "of groups"}</span>
+        <div aria-hidden="true" className={`dots-bracket ${step >= 1 ? "on" : ""}`} style={{ width: Math.max(pinkWidth, 40) }}>
+          <b>{share.toFixed(1)}%</b><span>{step === 2 ? "of approvals" : "of employers"}</span>
         </div>
         <canvas ref={canvasRef} style={{ width, height: grid.height }} role="img"
           aria-label={`Dot field. ${number(single.population_employers)} employer groups, one dot each; ${single.employer_share_percent.toFixed(1)}% had one approval. Counted by approvals, at ${counts.perDot} per dot, those groups hold ${single.approval_share_percent.toFixed(1)}%.`} />
       </div>
       <figcaption className="dots-key">
-        <span><i style={{ background: PINK }} />Groups with exactly one initial approval</span>
-        <span><i style={{ background: BASE }} />All other groups</span>
-        <span>1 dot = {step === 2 ? `${counts.perDot} approvals` : "1 employer group"}</span>
+        <span><i style={{ background: PINK }} />Employers with exactly one approved petition</span>
+        <span><i style={{ background: BASE }} />All other employers</span>
+        <span>1 dot = {step === 2 ? `${counts.perDot} approvals` : "1 employer"}</span>
       </figcaption>
     </div>
   </figure>;

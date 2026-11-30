@@ -336,51 +336,6 @@ table caption {
   color: var(--muted);
   max-width: 385px;
 }
-.sources-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 0;
-  border-top: 1px solid var(--line);
-  border-left: 1px solid var(--line);
-}
-.source-card {
-  padding: 23px;
-  text-decoration: none;
-  border-right: 1px solid var(--line);
-  border-bottom: 1px solid var(--line);
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-.source-card > div {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-}
-.source-card > div > span:last-child {
-  color: var(--accent);
-}
-.source-card .eyebrow {
-  font-size: 9px;
-  color: var(--muted);
-}
-.source-card h3 {
-  font-family: var(--display);
-  font-size: 21px;
-  max-width: 260px;
-}
-.source-status {
-  font-size: 10px;
-  color: var(--red);
-  margin-top: auto;
-  line-height: 1.5;
-}
-.source-status.available {
-  color: var(--cobalt);
-}
-.source-card:hover {
-  background: var(--pale);
-}
 .method-detail {
   border-bottom: 1px solid var(--line);
   padding-block: 23px;
@@ -419,26 +374,6 @@ summary span {
 .method-detail li + li {
   margin-top: 9px;
 }
-.download-list {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0 36px;
-  margin-block: 20px;
-}
-.download-list a {
-  display: flex;
-  justify-content: space-between;
-  gap: 15px;
-  border-bottom: 1px solid var(--line);
-  padding: 14px 0;
-  text-decoration: none;
-  font-size: 11px;
-  overflow-wrap: anywhere;
-}
-.download-list a > span:last-child {
-  white-space: nowrap;
-  color: var(--muted);
-}
 footer {
   padding-block: 31px 37px;
   display: flex;
@@ -476,12 +411,6 @@ footer p {
   }
   .section-intro {
     gap: 40px;
-  }
-  .sources-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-  .download-list {
-    grid-template-columns: 1fr;
   }
   .sources-heading {
     display: block;
@@ -540,23 +469,6 @@ footer p {
   .sources-heading h2 {
     font-size: 38px;
   }
-  .sources-grid {
-    grid-template-columns: 1fr 1fr;
-  }
-  .source-card {
-    padding: 18px 13px;
-    gap: 13px;
-  }
-  .source-card h3 {
-    font-size: 19px;
-  }
-  .source-card .eyebrow {
-    font-size: 8px;
-    letter-spacing: 0.8px;
-  }
-  .source-status {
-    font-size: 9px;
-  }
   .method-detail {
     padding-block: 20px;
   }
@@ -564,9 +476,6 @@ footer p {
     font-size: 13px;
   }
   .method-detail summary span {
-    font-size: 10px;
-  }
-  .download-list a {
     font-size: 10px;
   }
   .method-detail li {

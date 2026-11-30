@@ -62,8 +62,10 @@
 .opt-brush .selection {fill:var(--cobalt);fill-opacity:.12;stroke:var(--cobalt);stroke-width:1;rx:4;}
 .opt-brush .overlay {cursor:crosshair;}
 .opt-brush .handle {fill:var(--cobalt);fill-opacity:.5;rx:2;}
-/* Narrow screens: the scroll cards choose the period, so the pinned chart drops its duplicate controls. */
+/* Narrow screens: the scroll cards choose the period, so the pinned chart drops its duplicate period buttons and month slider. */
 @media(max-width:900px){
-  .opt-scrolly .opt-presets,.opt-scrolly .opt-transport {display:none;}
+  .opt-scrolly .opt-presets {display:none;}
+  /* Keep Pause reachable: the line draws itself for about 24 seconds (WCAG 2.2.2). */
+  .opt-scrolly .opt-transport input {display:none;}
   .opt-scrolly .opt-deck {padding:6px 0;}
 }

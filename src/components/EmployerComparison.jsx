@@ -71,11 +71,8 @@ export default function EmployerComparison() {
   return <figure className="interactive-figure comparison-story" aria-labelledby="comparison-title">
     <div className="comparison-mode">
       <h3 id="comparison-title">{overlap.length} matched names</h3>
-      <a href="#rank-title">Compare the employer rankings ↗</a>
     </div>
-    <p className="comparison-scope">Each point pairs an ICE employer name with a USCIS name. The two
-      sources count different populations over different periods. A name match cannot establish
-      legal identity or trace an individual’s path from OPT to H-1B.</p>
+    <p className="comparison-read"><b>How to read it:</b> each dot is one employer found on both lists. Further right means more students on OPT with it in 2024; higher means more new H-1B petitions approved in FY2025.</p>
     <div className="viz-split comparison-split" role="group" aria-labelledby="comparison-title">
       <div className="plot-card" ref={ref}>
         <p className="plot-unit">FY2025 initial H-1B approvals <span>(petitions)</span></p>
@@ -128,7 +125,7 @@ export default function EmployerComparison() {
       <ChartMeta source="USCIS Employer Data Hub" href={overlap[0].uscis_source_url} period="FY2025 · Oct 2024–Sep 2025" unit="Initial approved petitions" />
     </div>
     <div className="context-band comparison-context"><div className="period-strip"><b>Overlapping periods, not a student cohort</b><div className="period-row"><span>ICE · Jan–Dec 2024</span><div className="period-track"><i className="ice-period" /></div></div><div className="period-row"><span>USCIS · Oct 2024–Sep 2025</span><div className="period-track"><i className="uscis-period" /></div></div><small>Shared months: October–December 2024</small></div><p><b>One selected subset.</b> These {overlap.length} names come from ICE’s top {matchAudit.length} list. They do not represent all employers. Unmatched names do not establish an absence of sponsorship.</p></div>
-    <figcaption className="source-note">Sources: <a href={overlap[0].source_url}>ICE / SEVIS, calendar 2024</a> and <a href={overlap[0].uscis_source_url}>USCIS, FY2025</a>. Combined participation is retained as reported; a student may be counted multiple times across programs. Shape categories describe name formatting, not confidence.</figcaption>
+    <figcaption className="source-note">Sources: <a href={overlap[0].source_url}>ICE / SEVIS, calendar 2024</a> and <a href={overlap[0].uscis_source_url}>USCIS, FY2025</a>. Combined participation is retained as reported; a student may be counted multiple times across programs.</figcaption>
     <details className="viz-data"><summary>Comparison values & matching limits <span>{filtered.length} visible pairs +</span></summary><p className="small">15 preserved strings agree verbatim, 28 after case/spacing normalization, and 4 after punctuation/ampersand normalization. All 47 passed the same conservative full-name rule. No fuzzy aliases or parent-company merges. Of 200 ICE names, 153 are excluded: 14 ambiguous full-name cases, 97 unresolved variants, 41 without conservative candidates and one clipped name. These are lexical decisions, not verified affiliations.</p><div className="table-scroll"><table><caption>Accepted employer-name comparisons · current name filters · missing cells remain missing</caption><thead><tr><th>ICE employer name</th><th>CY2024 combined</th><th>OPT</th><th>STEM OPT</th><th>FY2025 initial approvals</th></tr></thead><tbody>{filtered.map(d => <tr key={d.uscis_employer_group_id}><th scope="row"><button className="table-select" onClick={() => choose(d.uscis_employer_group_id)}>{d.employer_name}</button></th><td>{fmt(d.total_opt_or_stem_opt_participants)}</td><td>{fmt(d.opt_participants)}</td><td>{fmt(d.stem_opt_participants)}</td><td>{number(d.h1b_initial_approvals)}</td></tr>)}</tbody></table></div></details>
   </figure>;
 }

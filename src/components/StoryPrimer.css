@@ -1,0 +1,22 @@
+.story-primer {position:relative;width:min(1280px,var(--reader-width));margin:0 auto clamp(20px,3vw,32px);padding:clamp(22px,3vw,40px);border-radius:var(--radius,16px);background:rgba(255,255,255,.97);color:var(--ink);box-shadow:0 30px 60px -30px rgba(0,0,0,.55);}
+.primer-head {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:4px clamp(20px,4vw,56px);align-items:end;margin-bottom:clamp(16px,2vw,26px);}
+.primer-head span {grid-column:1/-1;font:500 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--red);}
+.primer-head h2 {margin:0;font:700 clamp(24px,2.6vw,38px)/1.1 var(--headline,var(--display));color:var(--navy);}
+.primer-head p {margin:0;font:400 clamp(15px,1.25vw,18px)/1.5 var(--sans);color:var(--muted);max-width:48ch;}
+.primer-steps {list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,2vw,24px);counter-reset:none;}
+.primer-steps li {position:relative;display:grid;align-content:start;gap:8px;padding:18px 18px 16px;border:1px solid var(--line);border-radius:12px;background:#f7f9fc;}
+.primer-steps li:not(:last-child)::after {content:"→";position:absolute;right:calc(-1 * clamp(12px,2vw,24px) / 2 - 7px);top:22px;font:700 16px var(--sans);color:var(--red);}
+.primer-num {display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--navy);color:#fff;font:700 13px var(--sans);}
+.primer-part {position:absolute;top:16px;right:16px;font:500 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--cobalt);text-decoration:none;}
+.primer-part:hover {text-decoration:underline;}
+.primer-steps h3 {margin:0;font:700 18px/1.25 var(--headline,var(--display));color:var(--navy);}
+.primer-steps p {margin:0;font:400 14.5px/1.5 var(--sans);color:var(--ink);}
+.primer-stat {display:grid;gap:1px;margin-top:6px;padding-top:10px;border-top:1px solid var(--line);}
+.primer-stat strong {font:700 clamp(22px,2vw,28px)/1 var(--headline,var(--display));color:var(--navy);font-variant-numeric:tabular-nums;}
+.primer-stat span {font:500 12px var(--sans);color:var(--muted);}
+.primer-note {margin:clamp(14px,2vw,20px) 0 0;font:400 13.5px/1.5 var(--sans);color:var(--muted);max-width:90ch;}
+@media(max-width:860px){
+  .primer-head {grid-template-columns:1fr;}
+  .primer-steps {grid-template-columns:1fr;}
+  .primer-steps li:not(:last-child)::after {content:"↓";right:auto;left:30px;top:auto;bottom:-20px;}
+}

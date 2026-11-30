@@ -54,7 +54,7 @@ html {scroll-padding-top:64px;scroll-behavior:auto;}
   box-shadow: none;
 }
 .detail-card { background: var(--pale); border: 0; border-top: 3px solid var(--red); }
-.chart-meta,.section-methods,.comparison-filter-panel,.source-card,.sources-grid {
+.chart-meta,.section-methods,.comparison-filter-panel {
   border-color: var(--line);
 }
 .chart-meta,.match-key,.section-methods,.comparison-filter-panel summary > span { color: var(--muted); }
@@ -82,8 +82,6 @@ html {scroll-padding-top:64px;scroll-behavior:auto;}
 .distribution-detail,.employer-detail input { background: #203e65; }
 .distribution-detail { border-color: #ff8993; }
 .comparison-jump-target { scroll-margin-top: 16px; }
-.source-card { background: var(--paper); }
-.source-card:hover { background: var(--pale); }
 footer { border-top: 1px solid var(--ink); }
 :focus-visible { outline-color: var(--sage); }
 

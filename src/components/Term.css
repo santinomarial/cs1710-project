@@ -1,0 +1,11 @@
+.term {display:inline;}
+.term-word {all:unset;cursor:help;color:inherit;font:inherit;text-decoration:underline dotted;text-decoration-thickness:1.5px;text-underline-offset:3px;}
+.term-word:focus-visible {outline:2px solid var(--cobalt);outline-offset:2px;border-radius:2px;}
+/* Out of the layout until opened (so it can never widen the page); screen readers still read it via aria-describedby. */
+.term-tip {display:none;position:fixed;left:0;top:0;z-index:60;width:max-content;max-width:min(300px,calc(100vw - 16px));padding:10px 12px;border-radius:10px;background:var(--navy);color:#fff;font:400 13px/1.45 var(--sans);letter-spacing:0;text-transform:none;text-align:left;box-shadow:0 12px 30px -10px rgba(0,0,0,.45);}
+.term-tip.open {display:block;visibility:hidden;}
+.term-tip.open[style] {visibility:visible;animation:term-in .15s ease;}
+.term-tip b {font-weight:700;color:inherit;}
+.term-tip.on-dark {background:#fff;color:var(--navy);}
+@keyframes term-in {from {opacity:0;}}
+@media(prefers-reduced-motion:reduce){.term-tip.open[style]{animation:none;}}

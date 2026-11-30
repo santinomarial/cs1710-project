@@ -127,10 +127,11 @@ export default function SponsorMap() {
           </> : <>
             <p className="eyebrow">All states</p>
             <h3>{number(mapped)} approvals mapped</h3>
-            <p>{topThree.slice(0, -1).map(t => t.state_name).join(", ")} and {topThree.at(-1).state_name} account for {Math.round(topShare * 100)}% of initial approvals. Hover or select a state to compare it with the students it hosts.</p>
+            <p>{topThree.slice(0, -1).map(t => t.state_name).join(", ")} and {topThree.at(-1).state_name} account for {Math.round(topShare * 100)}% of new H-1B approvals. Hover or select a state to compare it with the students it hosts.</p>
           </>}
         </div>
         <p className="scatter-title">More students, more sponsorship, but not in lockstep</p>
+        <p className="scatter-read">Each dot is a state. Right: more international students. Up: more H-1B sponsorship. Both axes grow by multiples of ten.</p>
         <StateScatter measure={measure} selected={selected} hovered={hovered} onHover={setHovered} onSelect={toggle}/>
       </aside>
     </div>
