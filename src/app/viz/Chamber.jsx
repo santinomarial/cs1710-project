@@ -141,7 +141,9 @@ export default function Chamber({ active, storyYear, outcome, who, autoplay = fa
   const odds = (sim.d.selected / sim.d.registrations) * 100;
   return (
     <div className="viz-stage chamber">
-      <canvas ref={ref} aria-hidden="true" />
+      <div className="canvas-frame">
+        <canvas ref={ref} aria-hidden="true" />
+      </div>
       <div className="chamber-stats">
         <span className="label">Cap season <b>FY{fy}</b></span>
         <span className="label">Registrations <b>{fmt(sim.d.registrations)}</b></span>

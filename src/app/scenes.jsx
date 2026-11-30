@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { COLORS, clamp01, rgba, seeded, useCanvas } from "./canvas";
-import { wages } from "./data";
+import { softwareDevelopers } from "./data";
 import { usd } from "../wages";
 
 /** Typewriter for terminal lines; restarts each time the page becomes active. */
@@ -147,7 +147,6 @@ export function Pipeline({ active }) {
     const id = setInterval(() => { s += 1; setStage(s); if (s >= STAGES.length - 1) clearInterval(id); }, 650);
     return () => clearInterval(id);
   }, [active]);
-  const swe = wages.find((d) => d.soc_code === "15-1252");
   return (
     <div className="pipeline">
       <ol>
@@ -159,9 +158,9 @@ export function Pipeline({ active }) {
         ))}
       </ol>
       <div className="pipeline-offer" style={{ opacity: stage >= STAGES.length - 1 ? 1 : 0 }}>
-        <span className="label">Software Development Engineer · Seattle</span>
-        <p className="stat sig">{usd(swe.dol_median_offered_annual)}</p>
-        <span className="label">Median H-1B offer for software developers, FY2025 · <b>{swe.dol_eligible_cases.toLocaleString("en-US")}</b> filings</span>
+        <span className="label">His role · Software development engineer in Seattle</span>
+        <p className="stat sig">{usd(softwareDevelopers.dol_median_offered_annual)}</p>
+        <span className="label">National median annual offer for software developers across <b>{softwareDevelopers.dol_eligible_cases.toLocaleString("en-US")}</b> FY2025 H-1B filings</span>
       </div>
     </div>
   );

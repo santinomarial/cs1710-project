@@ -7,10 +7,10 @@ import Galaxy from "./viz/Galaxy";
 import Origins from "./viz/Origins";
 import Dial from "./viz/Dial";
 import TimeGates from "./viz/TimeGates";
-import Weights from "./viz/Weights";
 import { ApplicationStorm, BoardingPass, Pipeline, Segments, SponsorPrompt, Terminal } from "./scenes";
-import { sponsors } from "./data";
-import { opt, origins, rules, weighted, USCIS_REGISTRATION, OPEN_DOORS_ORIGIN, OPEN_DOORS_LEVEL } from "./facts";
+import { aboveMedianCount, comparableWages, softwareDevelopers, sponsors } from "./data";
+import { signedPercent, usd } from "../wages";
+import { opt, origins, rules, USCIS_REGISTRATION, OPEN_DOORS_ORIGIN, OPEN_DOORS_LEVEL } from "./facts";
 import { fmt } from "./canvas";
 
 const months = (n) => `${n} ${n === 1 ? "month" : "months"}`;
@@ -29,7 +29,7 @@ function Intro({ person, n, line }) {
   );
 }
 
-function VizPage({ date, title, sub, children, source }) {
+export function VizPage({ date, title, sub, children, source }) {
   return (
     <div className="viz-page">
       <div className="viz-head">
@@ -72,8 +72,8 @@ function End({ person, title, line, nav }) {
   );
 }
 
-const DOL = "U.S. Department of Labor, LCA disclosure data FY2025 (certified, full-time, annual-salary H-1B filings); BLS OEWS national medians, May 2025.";
-const HUB = "USCIS H-1B Employer Data Hub, FY2025: named employer groups with at least one initial approval. Approvals are not unique people.";
+const DOL = "U.S. Department of Labor, FY2025 certified H-1B filings for full-time jobs with a single annual salary offer. U.S. wage medians come from BLS, May 2025.";
+const HUB = "USCIS H-1B Employer Data Hub, FY2025. Groups share a reported employer name and tax ID suffix. Each approval counts a petition.";
 const LOT = <>USCIS, H-1B Electronic Registration Process: eligible and selected registrations. <a href={USCIS_REGISTRATION}>Source</a>.</>;
 
 const unemployed = (d) => ({ label: "Unemployment days left", value: `${d} / ${rules.optUnemploymentDays}`, fraction: d / rules.optUnemploymentDays, tone: d < 30 ? "warn" : "calm" });
@@ -99,7 +99,12 @@ export function storyPages(person, nav) {
       </Statement>
     ) },
     { key: "wages", meter: { label: "OPT clock", value: `Employed · ${months(9)} left`, fraction: 9 / 12 }, render: (active) => (
-      <VizPage date="Is he cheap labour?" title="He isn't cheaper than an American." sub="The ring is what all U.S. workers earn in the same job. Spikes outward: H-1B offers paid more. 33 of 46 do." source={DOL}>
+      <VizPage
+        date="Software developers · FY2025 H-1B filings"
+        title={`${usd(softwareDevelopers.dol_median_offered_annual)} median offer. ${usd(softwareDevelopers.bls_median_annual)} U.S. median wage.`}
+        sub={`The gap for software developers was ${signedPercent(softwareDevelopers.difference_percent)}. Outward spikes show the ${aboveMedianCount} of ${comparableWages.length} occupations where the median salary offered exceeded the national median wage.`}
+        source={DOL}
+      >
         <Corona active={active} />
       </VizPage>
     ) },
@@ -131,7 +136,12 @@ export function storyPages(person, nav) {
       </VizPage>
     ) },
     { key: "doors", meter: unemployed(41), render: (active) => (
-      <VizPage date="Spring 2022 · Who sponsors" title="Fewer doors." sub={`${fmt(sponsors.list.length)} employers won approval for a new H-1B worker in 2025. Most did it once.`} source={HUB}>
+      <VizPage
+        date="H-1B sponsorship · FY2025"
+        title="Most named employer groups had one initial petition approved."
+        sub="Each star represents a group with at least one initial H-1B approval. Size the stars by approvals to see which groups accounted for the most."
+        source={HUB}
+      >
         <Galaxy active={active} />
       </VizPage>
     ) },
@@ -172,11 +182,6 @@ export function storyPages(person, nav) {
     { key: "lottery", meter: { label: "OPT clock", value: `${months(3)} left`, fraction: 3 / 12, tone: "warn" }, render: (active) => (
       <VizPage date="March 2025" title="One draw." sub="No extension means no second chance." source={LOT}>
         <Chamber active={active} storyYear={2026} outcome="lose" who="Marco" />
-      </VizPage>
-    ) },
-    { key: "weights", meter: { label: "OPT clock", value: `${months(1)} left`, fraction: 1 / 12, tone: "warn" }, render: (active) => (
-      <VizPage date="From 2026" title="And the next draw got harder." sub="Entries now scale with salary. Entry-level graduates like Marco get one. The best paid get four." source={<>Weighted selection final rule, 90 FR 60864, first used for FY2027 registrations. <a href={weighted.url}>Federal Register</a>.</>}>
-        <Weights active={active} />
       </VizPage>
     ) },
     { key: "pass", meter: { label: "Status", value: "Ended", fraction: 0, tone: "warn" }, render: () => (

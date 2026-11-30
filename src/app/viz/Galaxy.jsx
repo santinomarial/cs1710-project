@@ -10,8 +10,8 @@ const short = (name) => name
   .toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase());
 
 /**
- * Every named FY2025 H-1B sponsor as a star. "Sponsors" view: one star per employer, most of the sky
- * filed for one person. "Visas" view: star area = new approvals; twelve giants dominate.
+ * Each star represents a named FY2025 employer group with an initial H-1B petition approval.
+ * The weighted view scales its area by the group's number of approvals.
  */
 export default function Galaxy({ active }) {
   const [mode, setMode] = useState("sponsors");
@@ -47,7 +47,7 @@ export default function Galaxy({ active }) {
       total,
     }));
   }, []);
-  anim.current.target = mode === "visas" ? 1 : 0;
+  anim.current.target = mode === "approvals" ? 1 : 0;
   const pointer = useRef(null);
   const placed = useRef([]);
 
@@ -97,6 +97,9 @@ export default function Galaxy({ active }) {
         ctx.beginPath();
         ctx.arc(cx, cy, rr * R + 3, 0, Math.PI * 2);
         ctx.stroke();
+        const caption = `${label} · ${fmt(count)} GROUPS`;
+        const captionX = cx + R + 36;
+        if (captionX + ctx.measureText(caption).width > w) return;
         const ang = -0.5 - j * 0.12;
         const lx = cx + Math.cos(ang) * (rr * R + 3);
         const ly = cy + Math.sin(ang) * (rr * R + 3);
@@ -105,7 +108,7 @@ export default function Galaxy({ active }) {
         ctx.lineTo(cx + R + 30, ly);
         ctx.stroke();
         ctx.fillStyle = rgba(j === 2 ? COLORS.ink : COLORS.dim, fade);
-        ctx.fillText(`${label} · ${fmt(count)} SPONSORS`, cx + R + 36, ly);
+        ctx.fillText(caption, captionX, ly);
       });
     }
     if (m > 0.6) {
@@ -131,38 +134,43 @@ export default function Galaxy({ active }) {
   const giantSum = giants.reduce((s, d) => s + d.size, 0);
   return (
     <div className="viz-stage galaxy">
-      <canvas
-        ref={ref}
-        onPointerMove={(e) => { const b = e.currentTarget.getBoundingClientRect(); pointer.current = { x: e.clientX - b.left, y: e.clientY - b.top }; }}
-        onPointerLeave={() => { pointer.current = null; setHover(null); }}
-        aria-label={`${fmt(layout.length)} employers won approval for a new H-1B worker in FY2025. ${fmt(ones)} of them for exactly one person.`}
-        role="img"
-      />
-      <div className="galaxy-ui">
-        <div className="years" role="group" aria-label="What each star measures">
-          <button type="button" aria-pressed={mode === "sponsors"} onClick={() => setMode("sponsors")}>Count sponsors</button>
-          <button type="button" aria-pressed={mode === "visas"} onClick={() => setMode("visas")}>Weight by visas</button>
-        </div>
-        <span className="label">1 star = 1 employer</span>
+      <div className="canvas-frame">
+        <canvas
+          ref={ref}
+          onPointerMove={(e) => { const b = e.currentTarget.getBoundingClientRect(); pointer.current = { x: e.clientX - b.left, y: e.clientY - b.top }; }}
+          onPointerLeave={() => { pointer.current = null; setHover(null); }}
+          aria-label={`FY2025 initial H-1B petition approvals. Each star is one named employer group. ${fmt(ones)} of ${fmt(layout.length)} groups had exactly one approval. ${mode === "approvals" ? "Star area shows each group's number of approvals." : "The bands group employers by their number of approvals."}`}
+          role="img"
+        />
       </div>
-      <div className="galaxy-readout" aria-live="polite">
+      <div className="galaxy-ui">
+        <div className="years" role="group" aria-label="How to display initial H-1B petition approvals">
+          <button type="button" aria-pressed={mode === "sponsors"} onClick={() => setMode("sponsors")}>Count groups</button>
+          <button type="button" aria-pressed={mode === "approvals"} onClick={() => setMode("approvals")}>Size by approvals</button>
+        </div>
+        <span className="label">1 star = 1 employer group</span>
+      </div>
+      <div className="galaxy-readout" aria-live="polite" aria-atomic="true">
         {hover ? (
           <>
-            <span className="label sig">{short(hover.name)}</span>
-            <span className="label"><b>{fmt(hover.size)}</b> new approvals</span>
+            <span className="label sig">{hover.name}</span>
+            <span className="label"><b>{fmt(hover.size)}</b> initial H-1B petition approvals</span>
           </>
         ) : mode === "sponsors" ? (
           <>
             <span className="stat-sm">{fmt(ones)}</span>
-            <span className="label">of {fmt(layout.length)} sponsors filed for <b>exactly one person</b></span>
+            <span className="label">of {fmt(layout.length)} named employer groups had <b>one initial petition approved</b></span>
           </>
         ) : (
           <>
             <span className="stat-sm sig">{fmt(giants.length)}</span>
-            <span className="label">giants hold <b>{((giantSum / layout[0].total) * 100).toFixed(1)}%</b> of {fmt(layout[0].total)} new approvals</span>
+            <span className="label">groups with 501+ approvals accounted for <b>{((giantSum / layout[0].total) * 100).toFixed(1)}%</b> of {fmt(layout[0].total)} initial petition approvals</span>
           </>
         )}
       </div>
+      <ul className="sr-only" aria-label="Employer groups with at least 501 initial H-1B petition approvals">
+        {giants.map((group) => <li key={group.name}>{group.name}, {fmt(group.size)} initial petition approvals.</li>)}
+      </ul>
     </div>
   );
 }

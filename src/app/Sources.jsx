@@ -1,4 +1,5 @@
-import { downloads } from "./data";
+import { downloads, sponsors, wageReport } from "./data";
+import { fmt } from "./canvas";
 import { OPEN_DOORS_LEVEL, OPEN_DOORS_ORIGIN, USCIS_REGISTRATION, rules, weighted } from "./facts";
 
 const SOURCES = [
@@ -7,11 +8,11 @@ const SOURCES = [
     ["Federal Register, 90 FR 60864 (Dec 29, 2025)", "Weighted selection by wage level, first used for FY2027 registrations.", weighted.url],
   ]],
   ["Wages", [
-    ["U.S. Department of Labor, LCA disclosure data FY2025 (Q1–Q4)", "594,821 unique cases; certified, full-time, annual-salary H-1B filings; occupations with 1,000+ filings.", "https://www.dol.gov/agencies/eta/foreign-labor/performance"],
-    ["BLS, Occupational Employment and Wage Statistics, May 2025", "National median annual wage for each occupation, all U.S. workers.", "https://www.bls.gov/oes/tables.htm"],
+    ["U.S. Department of Labor, LCA disclosure data FY2025 (Q1–Q4)", `Of ${fmt(wageReport.unique_cases)} unique cases, ${fmt(wageReport.waterfall.eligible)} were certified H-1B filings for full-time jobs listing a single annual salary. The chart covers ${fmt(wageReport.shown_cases)} filings across ${wageReport.shown_occupations} occupations with at least ${fmt(wageReport.min_cases)} eligible filings each. Each filing contributes one salary offer. Actual earnings are unobserved.`, "https://www.dol.gov/agencies/eta/foreign-labor/performance"],
+    ["BLS, Occupational Employment and Wage Statistics, May 2025", "The national median annual wage covers workers in each occupation regardless of citizenship or experience. The comparison does not adjust for location or seniority.", "https://www.bls.gov/oes/tables.htm"],
   ]],
   ["Employers", [
-    ["USCIS, H-1B Employer Data Hub, FY2025", "29,350 named employer groups with an initial approval; 114,798 initial approvals; change-of-employer approvals.", "https://www.uscis.gov/tools/reports-and-studies/h-1b-employer-data-hub"],
+    ["USCIS, H-1B Employer Data Hub, FY2025", `The chart groups records by exact employer name and tax ID suffix. It covers ${fmt(sponsors.total)} initial H-1B petition approvals across ${fmt(sponsors.list.length)} named groups with at least one such approval. A worker can appear in more than one approval. Santino’s layoff scene separately counts change-of-employer petition approvals.`, "https://www.uscis.gov/tools/reports-and-studies/h-1b-employer-data-hub"],
   ]],
   ["Students", [
     ["IIE Open Doors 2026, places of origin", "International students in the U.S., 2025/26.", OPEN_DOORS_ORIGIN],

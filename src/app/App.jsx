@@ -2,9 +2,10 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import Deck from "./Deck";
 import Passport from "./Passport";
 import Flood from "./viz/Flood";
+import Weights from "./viz/Weights";
 import { people, byId } from "./people";
-import { storyPages } from "./stories";
-import { lotteryTotals, USCIS_REGISTRATION } from "./facts";
+import { storyPages, VizPage } from "./stories";
+import { lotteryTotals, weighted, USCIS_REGISTRATION } from "./facts";
 import { fmt } from "./canvas";
 import Sources from "./Sources";
 
@@ -79,8 +80,9 @@ export default function App() {
         <div className="home-title">
           <h1>American Dream, <em>pending</em></h1>
           <p>
-            Follow three international students who want to contribute to American society, pay taxes and make
-            something of themselves, in the country they were told is the land of opportunity.
+            Three international graduates want to work, pay taxes and build lives in the country they were told
+            is the land of opportunity. Aaryan, Santino and Marco are composites. Their stories follow real visa
+            rules and draw on public records.
           </p>
         </div>
         <div className="passports">
@@ -153,6 +155,13 @@ function Finale({ onHome, onSources }) {
         <h2 className="headline">Three graduates. <em>One stayed.</em></h2>
       </div>
     ) },
+    { key: "weights", render: (active) => (
+      <VizPage date="March 2026 · FY2027 lottery" title="Higher wage levels got more entries."
+        sub="Marco was already back in Italy. In the next draw, USCIS gave each worker one to four entries based on the wage offered for their occupation and location."
+        source={<a href={weighted.url}>Federal Register, H-1B weighted selection rule (90 FR 60864)</a>}>
+        <Weights active={active} />
+      </VizPage>
+    ) },
     { key: "asks", render: () => (
       <div className="finale-copy">
         <span className="date">What would change this</span>
@@ -179,7 +188,7 @@ function Finale({ onHome, onSources }) {
       label="The final record"
       pages={pages}
       onExit={onHome}
-      backdrop={(i) => <Flood stage={i} />}
+      backdrop={(i) => pages[i].key === "weights" ? null : <Flood stage={i} />}
       top={(i, n) => (
         <div className="hud-top">
           <button type="button" className="hud-exit label" onClick={onHome}>← Passports</button>

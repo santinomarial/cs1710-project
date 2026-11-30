@@ -7,6 +7,10 @@ import manifest from "../../data/raw/manifest.json";
 import { parseWages } from "../wages";
 
 export const wages = parseWages(wageText, wageReport.min_cases);
+export const softwareDevelopers = wages.find((row) => row.soc_code === "15-1252");
+export const comparableWages = wages.filter((row) => row.difference_percent !== null)
+  .sort((a, b) => b.difference_percent - a.difference_percent);
+export const aboveMedianCount = comparableWages.filter((row) => row.difference_percent > 0).length;
 export { wageReport, manifest };
 
 /** Every named FY2025 sponsor, expanded from the exact size table (one entry per employer). */
