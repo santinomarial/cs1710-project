@@ -1,8 +1,8 @@
-# International talent in America
+# American Dream, Pending
 
 A Harvard CS1710 team project investigating international students, Optional Practical Training (OPT), H-1B employers, and offered wages in the United States. The primary audience is policymakers; university administrators are the secondary audience.
 
-**Current scope:** Prototype 3, including the Week 12 think-aloud revisions. Four interactive D3 charts are implemented using a validated real-data pipeline. Wage comparison remains a proposal awaiting matched DOL/BLS inputs; geography and fields-of-study views remain design drafts. See the [Prototype 3 tracker](docs/prototype-3.md) for current requirement status and [feedback report](docs/think-aloud-feedback.md) for tests and screenshots. Process-book PDFs and submission ZIPs are prepared separately from the website release. Pushes to `main` run the tests and GitHub Pages deployment workflow; check its result before treating a revision as published.
+**Current scope:** the "American Dream, Pending" story site. Three passports open three stories, Aaryan (Birmingham, MS Computer Science), Santino (Juba, BS Mechanical Engineering) and Marco (Venezia, MA International Relations), told page by page with real-data visualizations, then a final record of every H-1B lottery registration from FY2021 to FY2026. The three graduates are composites; every chart total comes from the validated pipeline or from an official source cited in `src/app/facts.js`. Pushes to `main` run the tests and GitHub Pages deployment workflow; check its result before treating a revision as published.
 
 ## Get started
 
@@ -20,7 +20,7 @@ npm run build
 npm run preview
 ```
 
-The build writes `dist/`. Vite uses the production base `/cs1710-project/`; open the full local preview URL, normally `http://localhost:4173/cs1710-project/`. Chart data and all seventeen CSV downloads are managed by Vite, including their hashed, base-prefixed asset URLs.
+The build writes `dist/`. Vite uses the production base `/cs1710-project/`; open the full local preview URL, normally `http://localhost:4173/cs1710-project/`. Chart data and all nineteen CSV downloads are managed by Vite, including their hashed, base-prefixed asset URLs.
 
 ## Reproduce the data
 
@@ -35,33 +35,28 @@ python -m unittest discover -s tests -v
 
 `download.py` downloads public original files, records failures without bypassing restrictions, and preserves checksummed cached downloads. It retries blocked sources on subsequent runs. `--refresh` explicitly re-downloads managed URL sources while preserving user-provided originals; upstream revisions may require parser review. The scripts are pinned to the identified source editions, not to an automatically changing “latest” year.
 
-For an offline rerun, omit the download step. The six consumed original files are included in `data/raw/`. Cleaning verifies the manifest checksums, extracts tables, validates them, and writes seventeen CSVs plus four JSON reports. Processing does not fetch data from the web. Missing required originals or unexpected table formats fail visibly; blocked, unsupported datasets are not fabricated. See [the data guide](data/README.md) for exact manual downloads and remaining ingestion work.
+For an offline rerun, omit the download step. The six consumed original files are included in `data/raw/`. Cleaning verifies the manifest checksums, extracts tables, validates them, and writes nineteen CSVs plus JSON validation reports. Processing does not fetch data from the web. Missing required originals or unexpected table formats fail visibly; blocked, unsupported datasets are not fabricated. See [the data guide](data/README.md) for exact manual downloads and remaining ingestion work.
 
 The `data:download`, `data:clean`, and `test:data` npm scripts are shortcuts using `python3`; activate the Python virtual environment first.
 
 ## Website structure
 
-| Section | Current implementation |
-| --- | --- |
-| Hero | Main question, source-derived evidence, navigation |
-| International students and OPT growth | Working D3 line chart; academic-year range selector, point inspection, accessible table |
-| OPT / STEM OPT employers | Source-backed leading-employer overview and searchable 200-row ICE table, with independent combined/OPT/STEM counts |
-| H-1B employer distribution | Interactive D3 chart from the supplied USCIS FY2025 export; employer/approval share toggle, seven disjoint bins, hover/focus/tap details, data table and explicit identity limits; separate historical NFAP employer table |
-| Industry breakdown | Interactive D3 ranked bars from USCIS: count/share toggle, search, all 20 sectors, selection detail and missing-industry category |
-| Employer comparison | Interactive D3 scatterplot for 47 accepted name pairs; source evidence panel, name-format filters, metric switching, missingness and period caveats |
-| Wage comparison | Approved proposal styling, explicitly awaiting matched DOL/BLS data; no salary marks or invented values |
-| Policy implications | Audience-specific questions and limits on causal / transition claims |
-| Sources and methodology | Source status, limitations, and seventeen CSV download links |
+| Part | What the reader sees | Data |
+| --- | --- | --- |
+| Passports | Three passports with illustrated photos; opened ones turn greyscale and the next one is highlighted | — |
+| Aaryan | Job-application storm, wage corona (46 occupations around the U.S. median), two lottery draws, STEM extension | DOL LCA FY2025 vs BLS OEWS May 2025; USCIS registrations |
+| Santino | Student origins as a field of light (1 dot = 10 students), sponsor galaxy (all 29,350 FY2025 sponsors), lottery, 60-day grace-period dial | IIE Open Doors 2026; USCIS Employer Data Hub FY2025; 8 CFR 214.1(l)(2) |
+| Marco | STEM vs non-STEM time gates, lottery, weighted-selection beams, boarding pass | DHS rules; Open Doors STEM OPT; 90 FR 60864 |
+| Final record | Every registration FY2021–FY2026 at one density: 827,617 selected, 1,790,992 not; three policy asks | USCIS registration table |
+| Sources | All sources with links and every processed CSV as a download | — |
 
-The story asks whether H-1B employment is concentrated among a handful of major technology companies, then broadens the view through education, employers, and industries. It distinguishes OPT participation from H-1B approvals. The wage argument is withheld until comparable records are available.
-
-`src/data.js` parses the processed CSVs with D3 and exposes typed records. Vite bundles these same files for download; there is no duplicated public data directory to synchronize. D3 owns the chart scales, category layout, and line-path calculation; React owns rendering and interaction state. The ICE overview remains an HTML table, and the wage proposal remains clearly unavailable. Name-format categories describe the preserved strings of already accepted pairs; they are not a new matching algorithm.
+Navigation is page by page: one wheel gesture, swipe or arrow key moves one page; Escape returns to the passports. A status meter in the corner shows the time each character has left.
 
 ## Files
 
 ```text
 data/raw/                 Original XLSX/PDF/HTML/UTF-16 TSV files and retrieval manifest
-data/processed/           Seventeen CSVs, source notes and validation/reconciliation JSON
+data/processed/           Nineteen CSVs, source notes and validation/reconciliation JSON
 data/README.md            Provenance, definitions, schemas, blockers, reproduction
 scripts/download.py      Public-source downloader, cache, SHA-256 audit
 scripts/pipeline.py      Deterministic extraction and validation
@@ -72,15 +67,16 @@ docs/ice-2024-employers.md  Complete ICE extraction and match audit
 tests/test_uscis.py      Raw-source, aggregation, reproduction and failure-case tests
 docs/uscis-fy2025-reconciliation.md  Full reconciliation and new dataset schemas
 tests/test_pipeline.py   Cleaning regressions and failure-case tests
-src/App.jsx              Eight-part narrative plus sources
-src/data.js              CSV parsing and derived display values
-src/components/          Four D3 charts, ICE and NFAP tables, wage proposal
-src/distribution.js      Source-aware distribution parsing and chart scale
-src/chartData.js         Validated new chart parsing, filtering and missingness
-tests/*.test.js          Fifteen frontend data and scale tests
+scripts/wages.py         DOL LCA FY2025 / BLS OEWS wage comparison (raw LCA files are gitignored)
+src/app/App.jsx          Passports, routing, final record
+src/app/Deck.jsx         Page-by-page navigation, status meter, progress rail
+src/app/stories.jsx      The three stories, page by page
+src/app/viz/             Chamber (lottery), Corona (wages), Galaxy (sponsors), Origins, Dial, TimeGates, Weights, Flood
+src/app/facts.js         Cited figures that are not pipeline outputs (USCIS lottery, Open Doors, rules)
+src/app/data.js          Pipeline CSV parsing for the stories; CSV download links
+src/wages.js             Validated wage CSV parsing
+tests/*.test.js          Frontend data and fact tests
 docs/data-audit.md       Eight-file schema, provenance, period, and limitation audit
-src/styles.css           Existing layout, print and reduced-motion rules
-src/story.css            Approved palette, shared chart styling and responsive design
 docs/website-polish-verification.md  Latest tests, browser checks and screenshots
 docs/prototype-v1.md      Exact course rubric and outstanding deliverables
 docs/verification.md     Verification record and known limits
@@ -91,7 +87,7 @@ docs/screenshots/        Desktop and mobile review images
 
 The pipeline checks nonempty outputs, unique keys, nonnegative integer counts, source checksums, cross-workbook OPT values, source coverage, and selected independently inspected records. Tests also reject duplicate keys and corrupted records. See [verification](docs/verification.md) for the checks actually run.
 
-Run `npm run test:charts` for all nineteen frontend tests, including industry denominators, conservative name categories, search and missing STEM behavior. The H-1B chart uses exact counts from the processed USCIS distribution CSV: 29,350 named groups and 114,798 initial approvals. Eleven unnamed source records remain separate, with their six initial approvals excluded from the chart but retained in national totals. The supplied 114,804 total differs from NFAP by two; see the [reconciliation report](docs/uscis-fy2025-reconciliation.md).
+Run `npm run test:charts` for the frontend tests. The sponsor galaxy uses `uscis_fy2025_employer_sizes.csv`, an exact frequency table that conserves the binned population: exact counts from the processed USCIS distribution CSV: 29,350 named groups and 114,798 initial approvals. Eleven unnamed source records remain separate, with their six initial approvals excluded from the chart but retained in national totals. The supplied 114,804 total differs from NFAP by two; see the [reconciliation report](docs/uscis-fy2025-reconciliation.md).
 
 Before submission, review the unavailable proposed inputs and assemble previous milestones and contributor names into a reviewed PDF process book. Three currently unimplemented designs are ready: wage comparison, geographic H-1B sponsorship, and fields of study. Include their PNGs and specifications in the actual process book to finish requirement 4; the industry and novel employer-comparison drafts are now implemented and are retained as design history. Then package code and the process book into a single ZIP. The [Prototype V1 tracker](docs/prototype-v1.md) records exact statuses without claiming those deliverables exist.
 
@@ -147,4 +143,4 @@ After a successful deployment, the same command can verify the public URL agains
 npm run test:deployment -- https://santinomarial.github.io/cs1710-project/
 ```
 
-The verifier checks the base-prefixed HTML/runtime asset paths, all seventeen CSV download files against their original processed bytes, expected artifact types, common credential signatures, and (when a URL is supplied) HTTP status, file contents and JavaScript/CSS MIME types. It rejects raw archives, source maps and unexpected file types. The Pages artifact intentionally contains no `.env`, private keys, dependency directories, raw archives, process-book assets or cleaning scripts. The verifier is a focused deployment check, not a guarantee against every possible form of sensitive content.
+The verifier checks the base-prefixed HTML/runtime asset paths, all nineteen CSV download files against their original processed bytes, expected artifact types, common credential signatures, and (when a URL is supplied) HTTP status, file contents and JavaScript/CSS MIME types. It rejects raw archives, source maps and unexpected file types. The Pages artifact intentionally contains no `.env`, private keys, dependency directories, raw archives, process-book assets or cleaning scripts. The verifier is a focused deployment check, not a guarantee against every possible form of sensitive content.
