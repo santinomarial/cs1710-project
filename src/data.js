@@ -1,7 +1,6 @@
 import { csvParse } from "d3";
 import optText from "../data/processed/opt_growth.csv?raw";
 import employerText from "../data/processed/h1b_employers.csv?raw";
-import industryText from "../data/processed/h1b_industries.csv?raw";
 import distributionText from "../data/processed/uscis_fy2025_distribution.csv?raw";
 import primaryIndustryText from "../data/processed/uscis_fy2025_industries.csv?raw";
 import overlapText from "../data/processed/opt_h1b_employer_overlap.csv?raw";
@@ -20,10 +19,6 @@ export const opt = csvParse(optText, (d) => ({
   total_international_students: +d.total_international_students,
 }));
 export const employers = csvParse(employerText, (d) => ({
-  ...d,
-  initial_approvals: +d.initial_approvals,
-}));
-export const industries = csvParse(industryText, (d) => ({
   ...d,
   initial_approvals: +d.initial_approvals,
 }));

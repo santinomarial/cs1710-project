@@ -18,6 +18,16 @@ export function useChartWidth(initial = 700) {
   return [ref, width];
 }
 
+export function useChartInView(ref) {
+  const [visible, setVisible] = useState(false);
+  useEffect(() => {
+    const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting));
+    observer.observe(ref.current);
+    return () => observer.disconnect();
+  }, [ref]);
+  return visible;
+}
+
 export function ChartMeta({ source, href, period, unit }) {
   return <div className="chart-meta"><a href={href}>{source} ↗</a><span>{period}</span><span><b>Unit:</b> {unit}</span></div>;
 }

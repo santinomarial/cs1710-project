@@ -1,4 +1,4 @@
-import { csvParse, scaleLinear } from "d3";
+import { csvParse } from "d3";
 
 const bins = [
   [1, 1, "1"], [2, 5, "2–5"], [6, 10, "6–10"], [11, 50, "11–50"],
@@ -48,10 +48,28 @@ export function parseEmployerDistribution(text) {
     data.reduce((sum, d) => sum + d.initial_approvals, 0) === total.population_initial_approvals, "bins do not conserve totals");
   return { total, bins: data };
 }
-export function distributionScale(width) {
-  require(Number.isFinite(width) && width > 160, "invalid chart width");
-  return scaleLinear().domain([0, 100]).range([72, width - 48]);
-}
 export function percentage(value) {
   return value > 0 && value < 0.1 ? "<0.1%" : `${value.toFixed(1)}%`;
+}
+
+// Spread label centres apart so labels for tiny segments never overlap.
+export function dodge(centres, gap, lo, hi) {
+  const out = [...centres];
+  for (let i = 0; i < out.length; i++) out[i] = Math.max(out[i], lo, i ? out[i - 1] + gap : lo);
+  for (let i = out.length - 1; i >= 0; i--) out[i] = Math.min(out[i], i < out.length - 1 ? out[i + 1] - gap : hi);
+  return out;
+}
+
+// Two 100% columns (share of groups, share of approvals) with matching segments.
+export function shareShiftLayout(bins, top, bottom, gap = 17) {
+  const span = bottom - top;
+  const column = key => {
+    let y = top;
+    return bins.map(d => { const y0 = y; y += span * d[key] / 100; return [y0, y]; });
+  };
+  const left = column("employer_share_percent");
+  const right = column("approval_share_percent");
+  const leftLabels = dodge(left.map(([a, b]) => (a + b) / 2), gap, top + 6, bottom - 4);
+  const rightLabels = dodge(right.map(([a, b]) => (a + b) / 2), gap, top + 6, bottom - 4);
+  return bins.map((d, i) => ({ bin: d, left: left[i], right: right[i], leftLabel: leftLabels[i], rightLabel: rightLabels[i] }));
 }

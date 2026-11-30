@@ -31,6 +31,7 @@ The NFAP extracts explicitly identify their secondary provenance. They remain se
 | --- | ---: | --- |
 | `international_enrollment.csv` | 77 | One academic year, 1948/49–2024/25; missing historical OPT/enrolled values remain blank. |
 | `opt_growth.csv` | 46 | One academic year with an observed OPT count, 1979/80–2024/25. |
+| `opt_monthly_authorizations.csv` | 204 | Distinct F-1 students with post-completion or STEM OPT authorization overlapping each month, October 2005–September 2022. |
 | `academic_levels.csv` | 194 | One observed academic-year / broad-level count. Years before 1979 omit unreported non-degree and OPT counts. |
 | `fields_of_study.csv` | 405 | 15 broad categories × 27 academic years. Detailed categories and total row are excluded. |
 | `h1b_employers.csv` | 100 | NFAP Appendix Table 2, pages 23–25: listed employers with 100+ initial approvals, FY2025. **Not all employers.** |
@@ -161,3 +162,34 @@ Original URL: <https://www.ice.gov/doclib/sevis/btn/2024/2024_Top200_Employers_O
 The overlap contains **47 accepted name-level matches**, using unique normalized full names, a standard USCIS tax suffix and no competing token-prefix scope alternatives. Normalization changes only case/spacing/punctuation/ampersands, never legal words, suffixes or campus qualifiers. All 200 decisions and 455 lexical candidates are retained. Exclusions comprise **14 ambiguous full-name cases, 97 unresolved variants, 41 with no candidate, and one clipped name**. Prefix candidates are not evidence of affiliation. ICE does not supply shared identifiers, so accepted comparisons are not independently verified legal identities.
 
 The comparison is **CY2024 employer participation versus FY2025 H-1B initial approvals**. It includes new employment and concurrent approvals, not continuing approvals or unique workers. These periods overlap in October–December 2024; they do not define sequential cohorts. There are no conversion rates or student transitions. The top-200 list and conservative matched subset are not representative national employer samples. Existing chart code/data remain unchanged; placeholder/source-card updates are deferred to a later UI phase at the user’s request.
+
+### U.S. map of international student host states
+
+The map shows the number of international students hosted in all 50 states and Washington, D.C., in each academic year from 2014/15 to 2024/25. IIE includes OPT participants and, for 2020/21–2022/23, students enrolled online from abroad. The national readout also includes the territories covered by IIE’s “Other” subtotal. Alaska and Hawaii appear as insets.
+
+For 2014/15 the source is *Open Doors 2019*, table 1.16, printed pages 53–54 (PDF pages 55–56). For 2015/16 through 2024/25 the source is *Open Doors 2025*, table 1.12, printed pages 44–45 (PDF pages 46–47). The map links directly to the page for the selected state and year. [2019 report](https://files.eric.ed.gov/fulltext/ED661414.pdf#page=55) · [2025 report](https://files.eric.ed.gov/fulltext/ED681019.pdf#page=46) · [Census boundaries](https://www.census.gov/geographies/mapping-files/2024/geo/carto-boundary-file.html)
+
+To regenerate the map asset, download both reports and run this command with the project’s Python dependencies installed.
+
+```sh
+python3 scripts/build_student_atlas.py ED661414.pdf ED681019.pdf
+```
+
+The script verifies SHA-256 hashes for both reports and the Census archive, checks that every state count agrees in the four overlapping years, and reconciles all 11 annual totals against the processed national enrollment series. The asset in `src/atlas/host-states.json` contains 561 observations with state boundaries and PDF page references. Circle area uses the same scale throughout playback.
+
+### Monthly OPT authorizations
+
+The Monthly view in OPT growth uses 204 calendar-month observations from October 2005 through September 2022. Each count is the number of distinct F-1 individuals whose recorded post-completion or STEM OPT authorization overlapped at least one day of that month. Authorization can cover time between jobs. The Academic year view uses the separate IIE series through 2024/25.
+
+The source is ICE FOIA release 43657, cleaned by Violet Buxton-Walsh and Jeremy Neufeld for the Institute for Progress, *OPT Observatory* (2025). We used the corrected January 2026 archive, retrieved November 29, 2026. The authors identify FY2006–FY2022 as the continuous reliable run. Their FY2023 release is incomplete. [Project and replication materials](https://github.com/Institute-for-Progress/OPT-observatory) · [Cleaned ZIP download folder](https://drive.google.com/drive/folders/1jHyayPqwMN969gPJoEs7t0wAsZcpwzC7) · [Field definitions and known issues](https://github.com/Institute-for-Progress/OPT-observatory/blob/main/data/data_dictionary.md)
+
+To reproduce the extract from the original records, run:
+
+```sh
+python3 scripts/build_monthly_opt.py /path/to/clean_OPT_Observatory_data_and_docs_Jan26_update.zip
+python3 scripts/pipeline.py
+```
+
+The builder verifies archive SHA-256 `a311472c263803e65acced6ffdc87872d2bf66a8667ff5ac2ae886dfd539b273` and streams individual fiscal-year files without extracting them to the repository. It uses the inclusive OPT authorization start/end dates, excludes incomplete or reversed intervals, clips each interval to its own fiscal year, and combines all eligible months for each INDIVIDUAL_KEY within that file. Employer rows and overlapping authorizations therefore count a person once in each active month. Identifiers are scoped to each fiscal year. Employer start dates and program dates do not enter the calculation.
+
+The checked-in aggregate `data/extracts/sevis_monthly.json` records each year's 12 counts, distinct-person total, and excluded event-row counts. The ordinary offline pipeline uses this extract to produce `opt_monthly_authorizations.csv` (month, authorized_students). Nine source controls in the tests were independently recomputed by filtering for direct date overlap and counting distinct IDs.

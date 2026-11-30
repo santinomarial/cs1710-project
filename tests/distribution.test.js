@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { csvParse, csvFormat } from "d3";
-import { parseEmployerDistribution, distributionScale, percentage } from "../src/distribution.js";
+import { parseEmployerDistribution, percentage, dodge, shareShiftLayout } from "../src/distribution.js";
 const original = readFileSync(new URL("../data/processed/uscis_fy2025_distribution.csv", import.meta.url), "utf8");
 const modified = change => { const rows = csvParse(original); change(rows); return csvFormat(rows); };
 
@@ -40,19 +40,7 @@ test("rejects inconsistent counts, percentages and bin totals", () => {
     assert.throws(() => parseEmployerDistribution(modified(r => { r[2][key] = value; })));
   assert.throws(() => parseEmployerDistribution(modified(r => r.forEach(d => { d.population_initial_approvals = "114804"; }))));
 });
-test("both measures use a fixed zero-to-100 domain at mobile and desktop widths", () => {
-  const { bins } = parseEmployerDistribution(original);
-  for (const width of [240, 254, 324, 640, 1106]) {
-    const x = distributionScale(width);
-    assert.deepEqual(x.domain(), [0, 100]);
-    for (const row of bins) for (const metric of ["employer_share_percent", "approval_share_percent"]) {
-      assert.ok(Math.abs((x(row[metric]) - x(0)) / (x(100) - x(0)) - row[metric] / 100) < 1e-10);
-      assert.ok(x(row[metric]) < width);
-    }
-  }
-});
-
-test("one-approval callout uses two distinct named-population denominators", () => {
+test("the one-approval band uses two distinct named-population denominators", () => {
   const { total, bins } = parseEmployerDistribution(original);
   const one = bins[0];
   assert.equal(one.employer_count, 18343);
@@ -62,4 +50,15 @@ test("one-approval callout uses two distinct named-population denominators", () 
   assert.ok(Math.abs(one.employer_share_percent - 18343 / total.population_employers * 100) < 1e-8);
   assert.ok(Math.abs(one.approval_share_percent - 18343 / total.population_initial_approvals * 100) < 1e-8);
   assert.equal(total.population_initial_approvals, 114798);
+});
+
+test("share-shift columns fill the same height and labels never overlap", () => {
+  const { bins } = parseEmployerDistribution(original);
+  const layout = shareShiftLayout(bins, 50, 450);
+  assert.ok(Math.abs(layout.at(-1).left[1] - 450) < 1e-6 && Math.abs(layout.at(-1).right[1] - 450) < 1e-6);
+  assert.ok(Math.abs(layout[0].left[1] - layout[0].left[0] - 400 * 0.6249744) < 1e-3);
+  for (const side of ["leftLabel", "rightLabel"])
+    for (let i = 1; i < layout.length; i++) assert.ok(layout[i][side] - layout[i - 1][side] >= 17 - 1e-9);
+  assert.deepEqual(dodge([10, 10, 10], 5, 0, 100), [10, 15, 20]);
+  assert.deepEqual(dodge([98, 99, 100], 5, 0, 100), [90, 95, 100]);
 });

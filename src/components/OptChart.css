@@ -1,0 +1,69 @@
+#growth {padding-top:clamp(16px,2vw,32px);}
+.opt-feature {color:var(--ink);}
+.opt-lede {text-align:center;display:grid;justify-items:center;align-content:start;min-height:clamp(196px,22vw,264px);}
+.opt-steps {display:flex;justify-content:center;border-bottom:1px solid var(--line);margin-bottom:clamp(20px,2.5vw,36px);}
+.opt-steps button {background:transparent;border:0;border-bottom:3px solid transparent;margin-bottom:-1px;padding:9px clamp(8px,1.6vw,22px);font:600 clamp(11px,1.1vw,14px)/1.3 var(--display);color:var(--muted);cursor:pointer;}
+.opt-steps button:hover {color:var(--ink);}
+.opt-steps button[aria-pressed=true] {color:var(--ink);border-color:var(--red);}
+.opt-lede h2 {font:720 clamp(32px,4.5vw,70px)/1.02 var(--display);letter-spacing:-.055em;margin:0 0 12px;text-wrap:balance;}
+.opt-lede p {font:400 clamp(15px,1.45vw,22px)/1.45 var(--sans);margin:0 auto;color:var(--muted);max-width:65ch;text-wrap:pretty;}
+.opt-lede p b {color:var(--ink);font-weight:600;}
+.opt-graphic {min-width:0;}
+.opt-axis-note {font:550 12px/1.4 var(--display);color:var(--muted);}
+.opt-stage {display:block;width:100%;overflow:visible;}
+.opt-stage text {font:12px var(--display);fill:var(--muted);}
+.opt-grid line {stroke:var(--line);stroke-dasharray:2 5;}
+.opt-base line {stroke:#8498b1;}
+.opt-base text,.opt-stage .opt-end-label {font-weight:700;}
+.opt-blue {color:var(--cobalt);}
+.opt-context {color:#677a91;}
+.opt-red {color:var(--red);}
+.opt-stroke {stroke:currentColor;stroke-width:2.8;stroke-linejoin:round;fill:none;}
+.opt-stage .opt-end-label {fill:currentColor;}
+.opt-cursor {stroke:currentColor;stroke-dasharray:3 4;opacity:.37;}
+.opt-tip {fill:currentColor;stroke:white;stroke-width:1.8;}
+.opt-hit {cursor:crosshair;}
+.opt-deck {padding:10px 0;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px 24px;border-block:1px solid var(--line);}
+.opt-observation,.opt-transport,.opt-observation span,.opt-transport label {display:flex;align-items:center;gap:10px;}
+.opt-observation {flex-wrap:wrap;gap:5px 16px;font:500 13px/1.5 var(--display);font-variant-numeric:tabular-nums;}
+.opt-observation b {font:650 16px var(--mono);color:var(--ink);}
+.opt-observation span {gap:5px;}
+.opt-observation i {width:13px;height:3px;background:currentColor;}
+.opt-transport {flex-wrap:wrap;font:500 12px var(--display);color:var(--muted);}
+.opt-transport button,.opt-transport select {min-height:36px;border:1px solid var(--line);padding:4px 8px;background:white;font:600 12px var(--display);color:var(--ink);cursor:pointer;}
+.opt-transport button {min-width:60px;background:var(--navy);color:white;border-color:var(--navy);}
+.opt-transport input {width:clamp(90px,11vw,160px);accent-color:var(--cobalt);cursor:pointer;}
+.opt-feature .chart-bottom {border:0;margin:0;padding:12px 0;}
+@media(max-width:650px){
+  .opt-lede {min-height:224px;}
+  .opt-stage text {font-size:10px;}
+  .opt-steps {width:100%;margin-bottom:21px;}
+  .opt-steps button {flex:auto;}
+  .opt-transport {width:100%;gap:8px;}
+  .opt-transport input {flex:1;min-width:45px;width:65px;}
+  .opt-transport label {gap:4px;}
+  .opt-observation {gap:4px 10px;font-size:12px;}
+}
+.opt-measure {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 16px;}
+.opt-measure [role=group] {display:inline-flex;border:1px solid var(--line);}
+.opt-measure button {background:var(--paper);color:var(--ink);border:0;padding:8px 10px;cursor:pointer;font:600 12px/1.4 var(--display);}
+.opt-measure button[aria-pressed=true] {background:var(--navy);color:white;}
+.opt-steps.opt-period-switch {width:fit-content;margin:0 auto 20px;}
+.opt-monthly-lede {min-height:0;padding:0 0 clamp(20px,3vw,44px);}
+.opt-context {margin:6px 0 4px;}
+.opt-context-head {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;margin-bottom:4px;font:500 12px/1.4 var(--sans);color:var(--muted);}
+.opt-presets {display:flex;flex-wrap:wrap;gap:6px;}
+.opt-presets button {border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:999px;padding:5px 12px;font:500 12px var(--sans);cursor:pointer;}
+.opt-presets button:hover {border-color:var(--cobalt);}
+.opt-presets button[aria-pressed=true] {background:var(--navy);border-color:var(--navy);color:#fff;}
+.opt-context-strip {display:block;width:100%;height:46px;}
+.opt-context-line {fill:none;stroke:var(--cobalt);stroke-width:1.2;opacity:.7;}
+.opt-context-cursor {stroke:var(--red);stroke-width:1.2;}
+.opt-brush .selection {fill:var(--cobalt);fill-opacity:.12;stroke:var(--cobalt);stroke-width:1;rx:4;}
+.opt-brush .overlay {cursor:crosshair;}
+.opt-brush .handle {fill:var(--cobalt);fill-opacity:.5;rx:2;}
+/* Narrow screens: the scroll cards choose the period, so the pinned chart drops its duplicate controls. */
+@media(max-width:900px){
+  .opt-scrolly .opt-presets,.opt-scrolly .opt-transport {display:none;}
+  .opt-scrolly .opt-deck {padding:6px 0;}
+}

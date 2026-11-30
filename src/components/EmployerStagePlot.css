@@ -1,0 +1,38 @@
+.crossing-figure {margin:0;color:var(--ink);}
+.crossing-figure figcaption,.crossing-scale {display:flex;justify-content:space-between;gap:20px;}
+.crossing-figure figcaption {padding:17px 0 12px;border-block:1px solid var(--line);}
+.crossing-figure figcaption div:last-child {text-align:right;}
+.crossing-figure figcaption span,.crossing-scale {font:500 11px/1.45 var(--mono);color:var(--muted);}
+.crossing-figure figcaption span {text-transform:uppercase;letter-spacing:.055em;}
+.crossing-figure figcaption strong {display:block;margin-top:4px;font:650 clamp(15px,1.45vw,22px)/1.12 var(--display);letter-spacing:-.035em;}
+.crossing-field {position:relative;margin:16px 0;}
+.crossing-field svg {width:100%;height:100%;display:block;}
+.crossing-rule {stroke:var(--line);stroke-width:1;stroke-dasharray:1 6;}
+.crossing-route,.route-end {color:var(--navy);}
+.crossing-route.campus,.route-end.campus {color:var(--cobalt);}
+.crossing-route.firm,.route-end.firm {color:var(--red);}
+.crossing-background,.crossing-route path,.crossing-hit {fill:none;}
+.crossing-background {stroke:#acbbcf;stroke-width:1.35;}
+.crossing-route path {stroke-linecap:round;}
+.crossing-route .route-border {stroke:var(--paper);stroke-width:17;}
+.crossing-route .route-ribbon {stroke:currentColor;stroke-width:10;}
+.crossing-route .route-seam {stroke:#ffe1e3;stroke-width:1.8;stroke-dasharray:4 6;}
+.crossing-route circle {stroke:currentColor;fill:var(--paper);stroke-width:3;}
+.crossing-hit {stroke:transparent;stroke-width:14;cursor:pointer;}
+.route-end {position:absolute;transform:translateY(-50%);border:0;background:transparent;line-height:1.05;padding:3px 0;cursor:pointer;}
+.route-end.left {left:0;text-align:right;}.route-end.right {right:0;text-align:left;}
+.route-end > span {font:italic 400 clamp(26px,2.9vw,46px)/.9 var(--serif);letter-spacing:-.01em;}
+.route-end b {display:block;font:650 clamp(13px,1.35vw,20px)/1.05 var(--display);letter-spacing:-.025em;margin-top:4px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;}
+.route-end small {display:block;color:var(--muted);font:500 12px/1.3 var(--display);margin-top:3px;}
+.route-end:hover b {text-decoration:underline;}
+.crossing-scale {padding-top:10px;border-top:1px solid var(--line);}
+@media(max-width:540px){
+.crossing-figure figcaption {gap:10px;padding:11px 0;}
+.crossing-figure figcaption strong {max-width:15ch;font-size:14px;}
+.crossing-figure figcaption span {font-size:9px;}
+.crossing-scale {font-size:9px;gap:6px;}.crossing-scale span:last-child {white-space:nowrap;}
+.route-end small {font-size:10px;}.route-end b {font-size:12px;}.route-end > span {font-size:23px;}
+.crossing-route .route-ribbon {stroke-width:7;}.crossing-route .route-border {stroke-width:12;}
+}
+
+@media(max-width:540px) {.route-end .endpoint-unit {display:none;}.route-end small {font-size:12px;}}

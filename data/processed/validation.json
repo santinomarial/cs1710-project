@@ -1,6 +1,7 @@
 {
   "status": "passed_with_source_limitations",
   "checks": [
+    "SEVIS: 204 continuous monthly authorization counts agree with the fiscal-year aggregate extract",
     "international_enrollment.csv: nonempty, unique keys, consistent schema, provenance, valid counts",
     "opt_growth.csv: nonempty, unique keys, consistent schema, provenance, valid counts",
     "academic_levels.csv: nonempty, unique keys, consistent schema, provenance, valid counts",
@@ -21,9 +22,17 @@
     "ICE/USCIS: only unique normalized full-name matches without prefix-scope conflicts accepted; all other candidates documented",
     "USCIS: UTF-16 tab schema, all 62,415 sequential records, FY2025 and strict integer counts verified",
     "USCIS: every approval/denial category conserved through employer and industry aggregation",
-    "USCIS: disjoint employer bins conserve named positive groups and initial approvals; unnamed approvals separately accounted for"
+    "USCIS: disjoint employer bins conserve named positive groups and initial approvals; unnamed approvals separately accounted for",
+    "USCIS states: 114,396 approvals in 50 states + DC, 385 in territories and 23 unmapped conserve the 114,804 national total"
   ],
   "datasets": {
+    "opt_monthly_authorizations.csv": {
+      "rows": 204,
+      "columns": [
+        "month",
+        "authorized_students"
+      ]
+    },
     "international_enrollment.csv": {
       "rows": 77,
       "columns": [
@@ -361,6 +370,19 @@
         "uscis_source_file",
         "uscis_source_url",
         "interpretation"
+      ]
+    },
+    "uscis_fy2025_states.csv": {
+      "rows": 51,
+      "columns": [
+        "fiscal_year",
+        "state",
+        "state_name",
+        "initial_approvals",
+        "employer_groups",
+        "national_share_percent",
+        "source_file",
+        "source_url"
       ]
     }
   },

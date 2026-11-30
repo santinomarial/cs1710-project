@@ -1,0 +1,99 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&family=Inter+Tight:wght@500..800&family=Domine:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap");
+/* Modern layer: type system, rounded surfaces, pill controls and a glass header.
+   Loaded last; font tokens live in essay.css. */
+:root {
+  --radius:16px;
+  --radius-sm:10px;
+  --shadow:0 1px 2px rgba(16,42,80,.05),0 8px 28px -12px rgba(16,42,80,.18);
+  --shadow-lift:0 2px 4px rgba(16,42,80,.06),0 18px 40px -16px rgba(16,42,80,.28);
+  --ease:cubic-bezier(.2,.7,.2,1);
+  font-feature-settings:"cv11","ss01";
+}
+p,li,dd,dt,td,th,figcaption,label {text-wrap:pretty;}
+h1,h2,h3 {text-wrap:balance;}
+
+/* Programmatic focus after a chapter jump should not draw a box around the section. */
+section[tabindex="-1"]:focus,
+article[tabindex="-1"]:focus,
+div[tabindex="-1"]:focus {outline:none;}
+
+/* The serif is kept only for italic accents in headlines. */
+.section-intro h2 em,.policy-lede h2 em {
+  font-family:var(--serif);font-weight:400;font-style:italic;letter-spacing:-.01em;
+}
+.opt-lede p b,.opt-lede p strong {font-family:var(--display);font-weight:700;}
+.section-intro h2,.sources-heading h2,.industry-photo-intro h2,.policy-lede h2,
+.atlas-head h2,.fields-heading h2,.opt-lede h2,.part-figure {font-family:var(--display);}
+.chapter,.part-kicker {font-family:var(--mono);font-weight:500;}
+.tabular,td,.stat-ribbon,.sponsor-readout dd {font-variant-numeric:tabular-nums;}
+
+/* Glass header. */
+.story-rail {
+  background:rgba(255,255,255,.78);
+  -webkit-backdrop-filter:saturate(180%) blur(14px);
+  backdrop-filter:saturate(180%) blur(14px);
+  border-bottom-color:rgba(202,213,227,.7);
+}
+.rail-toggle {border-radius:999px;padding-inline:16px;}
+.rail-progress {height:3px;border-radius:0 3px 3px 0;}
+
+/* Surfaces: rounded, softly lifted cards. */
+.plot-card,.detail-card,.ice-employer-finder,.distribution-panel,.distribution-detail,
+.source-card,.policy-findings,.context-band,.stat-ribbon,.sponsor-readout,
+.fields-readout {border-radius:var(--radius);}
+.plot-card,.detail-card,.ice-employer-finder,.policy-findings {
+  box-shadow:var(--shadow);overflow:hidden;
+}
+.distribution-panel,.distribution-detail {overflow:hidden;}
+.source-card {box-shadow:var(--shadow);transition:transform .25s var(--ease),box-shadow .25s var(--ease);}
+.source-card:hover {transform:translateY(-2px);box-shadow:var(--shadow-lift);}
+.context-band {padding-inline:14px;background:rgba(237,244,255,.55);}
+.industry-photo-intro figure,.cover-finding {border-radius:var(--radius);}
+.industry-photo-intro figure {box-shadow:var(--shadow-lift);}
+.industry-photo-intro img {transition:transform 1.2s var(--ease);}
+.industry-photo-intro figure:hover img {transform:scale(1.03);}
+.cover-credit {border-radius:var(--radius-sm);}
+
+/* Controls: pill segmented toggles, rounded selects and buttons. */
+.segmented {display:inline-flex;gap:2px;padding:3px;border:1px solid var(--line);border-radius:999px;background:#f3f6fb;}
+.segmented button {border:0;border-radius:999px;background:transparent;padding-inline:16px;transition:background .2s var(--ease),color .2s var(--ease);}
+.segmented button:hover:not([aria-pressed=true]) {background:rgba(255,255,255,.9);}
+.segmented button[aria-pressed=true] {background:var(--navy);color:#fff;box-shadow:0 2px 8px -2px rgba(16,42,80,.45);}
+.dark-section .segmented {background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.2);}
+.control-label select,.control-label input,select {border-radius:var(--radius-sm);}
+.quiet-button,.atlas-play,.cover-cta,.opt-transport button {border-radius:999px;}
+.quiet-button,.atlas-play {transition:transform .2s var(--ease),background .2s var(--ease);}
+.quiet-button:active,.atlas-play:active {transform:scale(.97);}
+:focus-visible {outline-offset:3px;}
+
+/* Tooltips and readouts share the card language. */
+.atlas-tip,.opt-tip {border-radius:var(--radius-sm);box-shadow:var(--shadow-lift);}
+
+@media (prefers-reduced-motion:reduce) {
+  .source-card,.industry-photo-intro img,.segmented button,.quiet-button,.atlas-play {transition:none;}
+  .source-card:hover,.industry-photo-intro figure:hover img {transform:none;}
+}
+
+/* Inter Tight is already narrow; the older Helvetica tracking made words collide. */
+:root :is(h1,h2) {letter-spacing:-.03em;word-spacing:.04em;}
+:root :is(h1,h2) em {letter-spacing:-.01em;}
+
+/* Headlines and the big numbers use Domine, a news serif; reading text, labels and controls stay in Inter. */
+:root :is(h1,h2,h3,.part-figure,.dots-bracket b,.route-end > span,.fields-year-big,.sponsor-readout h3) {font-family:var(--headline);letter-spacing:-.012em;word-spacing:normal;}
+:root :is(h1,h2) {font-weight:700;line-height:1.1;}
+:root :is(h1,h2,h3) em,.route-end > span {font-style:normal;font-weight:400;letter-spacing:-.01em;}
+:root .part-figure {font-weight:700;letter-spacing:-.03em;}
+:root .part-divider.no-figure .part-text {font-family:var(--headline);font-weight:700;letter-spacing:-.012em;line-height:1.15;}
+:root .rail-brand {letter-spacing:-.025em;}
+:root :is(h3,.sponsor-readout h3,.fields-year-big) {letter-spacing:-.02em;}
+
+/* Sources: separate tiles instead of a ruled table. */
+:root .sources-grid {gap:14px;border:0;}
+:root .source-card {border:1px solid var(--line);background:var(--paper);}
+:root .source-card h3 {font-weight:600;font-size:19px;line-height:1.25;}
+:root .source-card .eyebrow {font-family:var(--mono);}
+
+/* Chapter pages settle into place when a scroll stops near them; nothing snaps inside the charts. */
+@media (prefers-reduced-motion:no-preference) {
+  html {scroll-snap-type:y proximity;}
+}

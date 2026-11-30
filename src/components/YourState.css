@@ -1,0 +1,28 @@
+.your-state {margin:clamp(28px,4vw,56px) 0;padding:clamp(20px,3vw,36px);border:1px solid var(--line);border-radius:var(--radius,16px);background:linear-gradient(180deg,#f5f8fd,#fff);box-shadow:var(--shadow);}
+.your-state-head {display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:14px 28px;}
+.your-state-head h3 {margin:0;font:650 clamp(24px,2.6vw,38px)/1.08 var(--display);letter-spacing:-.03em;color:var(--navy);}
+.your-state-head h3 em {font:italic 400 1.08em/1 var(--serif);color:var(--red);}
+.your-state-head select {min-width:220px;}
+.your-state-lede {max-width:66ch;min-height:3em;margin:16px 0 22px;font:400 clamp(16px,1.35vw,19px)/1.5 var(--sans);color:var(--ink);}
+.your-state-lede b {color:var(--navy);}
+.your-state-strips {display:grid;gap:18px;}
+.rank-strip {display:grid;grid-template-columns:minmax(180px,.8fr) minmax(0,2fr);gap:8px 24px;align-items:center;}
+.rank-strip-label span {display:block;font:600 14px/1.3 var(--display);color:var(--ink);}
+.rank-strip-label small {font:500 11px var(--mono);color:var(--muted);}
+.rank-strip-track {position:relative;height:42px;margin:0 6px;border-bottom:1px solid var(--line);}
+.rank-strip-track i {position:absolute;bottom:6px;width:6px;height:16px;margin-left:-3px;border-radius:3px;background:#c9d7ea;cursor:pointer;transition:background .2s,height .2s;}
+.rank-strip-track i:hover {background:#7798c9;}
+.rank-strip-track i.on {background:var(--red);height:26px;z-index:1;}
+.rank-strip-track b {position:absolute;top:-6px;transform:translateX(8px);font:700 13px var(--display);color:var(--red);white-space:nowrap;}
+.rank-strip-track b span {font-weight:500;color:var(--muted);}
+.rank-strip-track b.flip {transform:translateX(calc(-100% - 8px));}
+.rank-strip.axis {margin-top:-12px;}
+.rank-strip-axis {display:flex;justify-content:space-between;margin:0 6px;font:500 10.5px var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.04em;}
+.your-state .policy-limit {margin-top:18px;}
+@media(max-width:720px){
+  .rank-strip {grid-template-columns:1fr;}
+  .rank-strip.axis > span {display:none;}
+  .rank-strip-track i {width:4px;margin-left:-2px;}
+  .rank-strip-axis span:nth-child(2) {display:none;}
+}
+@media(prefers-reduced-motion:reduce){.rank-strip-track i{transition:none;}}

@@ -1,8 +1,8 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { max, scaleBand, scaleLinear } from "d3";
 import { primaryIndustries as data, number } from "../data";
 import { industryRows, nationalShare } from "../chartData";
-import { ChartMeta, EvidenceRow, Tooltip, useChartWidth } from "./ChartPrimitives";
+import { ChartMeta, EvidenceRow, Tooltip, useChartInView, useChartWidth } from "./ChartPrimitives";
 
 const short = {
   "54": "Professional, scientific & technical", "61": "Educational services", "31-33": "Manufacturing",
@@ -20,6 +20,10 @@ export default function IndustryChart() {
   const [selected, setSelected] = useState("61");
   const [hovered, setHovered] = useState(null);
   const [ref, width] = useChartWidth();
+  // Bars grow in from zero the first time the chart is seen.
+  const inView = useChartInView(ref);
+  const [grown, setGrown] = useState(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  useEffect(() => { if (inView) setGrown(true); }, [inView]);
   const rows = industryRows(data, { query, all, sort: "count" });
   const active = data.find(d => d.naics_code === (hovered ?? selected));
   const missing = data.find(d => !d.naics_code);
@@ -51,9 +55,9 @@ export default function IndustryChart() {
       <div className="plot-card" ref={ref}>
         <div className="plot-heading"><h3 id="industry-title">Professional services lead; education follows.</h3><span>{rows.length} of 20 sectors</span></div>
         <p className="interaction-hint">Hover or focus to preview. Click or Enter to pin a sector.</p>
-        {rows.length ? <svg className="industry-chart evidence-chart" viewBox={`0 0 ${width} ${plotBottom + 70}`} role="group" aria-label={`Industry ranked bars: ${label}`}>
+        {rows.length ? <svg className={`industry-chart evidence-chart ${grown ? "" : "pre"}`} viewBox={`0 0 ${width} ${plotBottom + 70}`} role="group" aria-label={`Industry ranked bars: ${label}`}>
           {x.ticks(mobile ? 3 : 4).map(t => <g key={t} aria-hidden="true"><line className="viz-grid" x1={x(t)} x2={x(t)} y1="20" y2={plotBottom} /><text x={x(t)} y={plotBottom + 24} textAnchor="middle">{mode === "count" ? (t ? `${t / 1000}k` : "0") : `${t}%`}</text></g>)}
-          {rows.map(d => {
+          {rows.map((d, rank) => {
             const yy = y(d.naics_code); const barY = yy + (mobile ? 28 : 9);
             return <g key={d.naics_code} role="button" tabIndex="0" aria-pressed={selected === d.naics_code} aria-controls="industry-detail"
               aria-label={`${d.industry}, NAICS ${d.naics_code}: ${number(d.initial_approvals)} initial approvals, ${nationalShare(d, data).toFixed(1)} percent nationally`}
@@ -61,8 +65,8 @@ export default function IndustryChart() {
               onClick={() => { setSelected(d.naics_code); setHovered(null); }} onKeyDown={e => { if (["Enter", " "].includes(e.key)) { e.preventDefault(); setSelected(d.naics_code); setHovered(null); } if (e.key === "Escape") { setSelected(null); setHovered(null); } }}>
               <rect className="industry-hit" x="2" y={yy} width={width - 4} height={y.bandwidth()} rx="4" />
               <text className="industry-label" x="12" y={yy + (mobile ? 16 : 24)}>{short[d.naics_code] ?? d.industry}</text>
-              <rect className="industry-bar" x={x(0)} y={barY} width={x(measure(d)) - x(0)} height="18" />
-              <text className="value-label" x={x(measure(d)) + 7} y={barY + 13}>{display(d)}</text>
+              <rect className="industry-bar" x={x(0)} y={barY} width={x(measure(d)) - x(0)} height="18" style={{ transitionDelay: grown ? `${Math.min(rank, 12) * 45}ms` : "0ms" }} />
+              <text className="value-label" style={{ transitionDelay: `${Math.min(rank, 12) * 45 + 500}ms` }} x={x(measure(d)) + 7} y={barY + 13}>{display(d)}</text>
             </g>;
           })}
           <text x={width / 2} y={plotBottom + 55} textAnchor="middle" className="axis-caption">{label}</text>

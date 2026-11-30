@@ -1,0 +1,107 @@
+/* Shared editorial and chart palette. Strong data colors sit on white.
+   The sponsorship chapter uses lighter versions on its navy background. */
+:root {
+  --navy:#102a50;
+  --cobalt:#1c52bb;
+  --red:#be243b;
+  --paper:#ffffff;
+  --ink:#142c4a;
+  --muted:#4b607a;
+  --line:#cad5e3;
+  --pale:#edf4ff;
+  --peach:#ffedf0;
+  --green:var(--navy);
+  --sage:var(--cobalt);
+  --accent:var(--red);
+  --blue:#294773;
+  --reader-width:calc(100% - clamp(32px,6vw,96px));
+  --display:"Inter Tight","Helvetica Neue",Arial,sans-serif;
+  --sans:"Inter","Helvetica Neue",Arial,sans-serif;
+  --headline:"Domine",Georgia,serif;
+  --serif:var(--headline);
+  --mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+  color:var(--ink);
+  background:var(--paper);
+  font-family:var(--sans);
+}
+html {scroll-padding-top:64px;scroll-behavior:auto;}
+.wrap {width:min(1280px,var(--reader-width));}
+.footer-brand {display:inline-flex;gap:6px;align-items:center;font:650 15px/1.2 var(--display);letter-spacing:-.035em;text-decoration:none;}
+.chapter {
+  font: 600 11px/1.5 var(--mono);
+  letter-spacing: .075em;
+}
+.section { padding-block: clamp(24px, 3.3vw, 52px); }
+.chapter { gap: 10px; margin-bottom: 21px; color: var(--muted); }
+.chapter::before {content:"";width:18px;height:3px;background:var(--red);}
+.chapter::after { content: ""; flex: 1; height: 1px; background: var(--line); margin-left: 4px; }
+.section-intro { gap: clamp(36px, 5vw, 75px); align-items: center; }
+.section-intro h2,.sources-heading h2 {
+  font: 650 clamp(35px, 3.7vw, 55px)/1.06 var(--display);
+  letter-spacing: -.057em;
+}
+.section-intro h2 em {
+  font: inherit;
+  color: var(--red);
+}
+.section-intro p { max-width: 56ch; }
+.soft-section,.sources-section { background: #f7f9fd; border-color: var(--line); }
+.plot-card,.detail-card {
+  background: var(--paper);
+  border-radius: 0;
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--cobalt);
+  box-shadow: none;
+}
+.detail-card { background: var(--pale); border: 0; border-top: 3px solid var(--red); }
+.chart-meta,.section-methods,.comparison-filter-panel,.source-card,.sources-grid {
+  border-color: var(--line);
+}
+.chart-meta,.match-key,.section-methods,.comparison-filter-panel summary > span { color: var(--muted); }
+.section-methods summary { color: var(--ink); }
+.stat-ribbon strong,.detail-total {
+  font-family: var(--display);
+  font-weight: 600;
+  letter-spacing: -.045em;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.stat-ribbon,
+.context-band,
+.comparison-filter-panel,
+.segmented button,
+.chart-tooltip,
+.control-label input,
+.control-label select { border-radius: 0; }
+.segmented button,.control-label input,.control-label select { border-color: var(--line); background: var(--paper); }
+.segmented button[aria-pressed=true] { background: var(--green); }
+.dark-section { background: var(--navy); color: #ffffff; }
+.dark-section h2 em,.chapter.light > span { color: #ff8993; }
+.chapter.light,.dark-section .section-intro > p { color: #dae7f9; }
+.chapter.light::after { background: #597295; }
+.distribution-panel { background: #15345d; border: 1px solid #4a688e; border-top: 2px solid #ff8993; border-radius: 0; }
+.distribution-detail,.employer-detail input { background: #203e65; }
+.distribution-detail { border-color: #ff8993; }
+.comparison-jump-target { scroll-margin-top: 16px; }
+.source-card { background: var(--paper); }
+.source-card:hover { background: var(--pale); }
+footer { border-top: 1px solid var(--ink); }
+:focus-visible { outline-color: var(--sage); }
+
+@media (max-width: 700px) {
+  .chapter { font-size: 10px; }
+  .section-intro { gap: 16px; }
+  .section-intro br { display: none; }
+  .section-intro h2 em::before { content: " "; }
+}
+.comparison-mode h3,.ice-finder-result h3,.distribution-heading h3 {font-family:var(--display);font-weight:700;letter-spacing:-.045em;}
+.distribution-plot .chart-tooltip {background:#fff;color:var(--ink);}
+.dark-section :focus-visible {outline-color:#ff8993;}
+
+.dark-section .section-intro h2 em {color:#ff8993;}
+.story-reader footer {padding-inline:0;}
+.period-track .uscis-period {background:var(--red);}
+
+/* Scroll reveal: only applied by script to headings below the fold. */
+.scroll-reveal {opacity:0;transform:translateY(22px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.2,1);}
+.scroll-reveal.is-revealed {opacity:1;transform:none;}
+@media (prefers-reduced-motion:reduce){.scroll-reveal {opacity:1;transform:none;transition:none;}}

@@ -11,10 +11,12 @@ import openpyxl
 import pdfplumber
 
 try:
-    from . import uscis, ice
+    from . import uscis, ice, build_monthly_opt, build_state_sponsors
 except ImportError:  # Direct `python scripts/pipeline.py` invocation.
     import uscis
     import ice
+    import build_monthly_opt
+    import build_state_sponsors
 
 ROOT = Path(__file__).resolve().parents[1]
 RAW = ROOT / 'data/raw'
@@ -178,6 +180,12 @@ def validate(datasets):
     }
     checks = []
     for name, rows in datasets.items():
+        if name == build_monthly_opt.CSV_NAME:
+            expected = build_monthly_opt.published_rows()
+            require([(r['month'], str(r['authorized_students'])) for r in rows] ==
+                    [(r['month'], str(r['authorized_students'])) for r in expected], "SEVIS monthly totals differ from the source extract")
+            checks.append("SEVIS: 204 continuous monthly authorization counts agree with the fiscal-year aggregate extract")
+            continue
         if name.startswith(uscis.PREFIX):
             continue  # The primary-source module validates these before export.
         require(rows, f'Empty dataset: {name}')
@@ -230,6 +238,7 @@ def main():
     enrolled = enrollment()
     employers, industries, selected, distribution = nfap_data()
     datasets = {
+        build_monthly_opt.CSV_NAME: build_monthly_opt.published_rows(),
         'international_enrollment.csv': enrolled,
         'opt_growth.csv': [r for r in enrolled if r['opt_students'] is not None],
         'academic_levels.csv': academic_levels(), 'fields_of_study.csv': fields(),
@@ -238,6 +247,8 @@ def main():
     }
     primary, reconciliation = uscis.build(RAW, industries)
     datasets.update(primary)
+    state_rows, state_recon = build_state_sponsors.state_rows(primary['uscis_fy2025_records.csv'])
+    datasets[build_state_sponsors.CSV_NAME] = state_rows
     ice_datasets, ice_report = ice.build(RAW, primary['uscis_fy2025_employers.csv'])
     datasets.update(ice_datasets)
     checks = validate(datasets)
@@ -247,6 +258,9 @@ def main():
     checks.extend(['USCIS: UTF-16 tab schema, all 62,415 sequential records, FY2025 and strict integer counts verified',
                    'USCIS: every approval/denial category conserved through employer and industry aggregation',
                    'USCIS: disjoint employer bins conserve named positive groups and initial approvals; unnamed approvals separately accounted for'])
+    checks.append(f"USCIS states: {state_recon['states_and_dc']:,} approvals in 50 states + DC, "
+                  f"{state_recon['territories']:,} in territories and {state_recon['unmapped']:,} unmapped "
+                  f"conserve the {state_recon['total']:,} national total")
     industry_total = sum(r['initial_approvals'] for r in industries)
     OUT.mkdir(parents=True, exist_ok=True)
     for name, rows in datasets.items():

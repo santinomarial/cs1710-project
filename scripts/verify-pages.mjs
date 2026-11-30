@@ -19,7 +19,7 @@ async function walk(dir) {
   return paths;
 }
 const paths = await walk('dist');
-const allowed = new Set(['.html', '.js', '.css', '.svg', '.csv']);
+const allowed = new Set(['.html', '.js', '.css', '.svg', '.csv', '.jpg']);
 for (const path of paths) {
   assert(allowed.has(extname(path)), `Unexpected deployed file: ${path}`);
   assert(!/(?:^|\/)(?:raw|docs|src|scripts|tests|\.git)(?:\/|$)/.test(path), path);
@@ -32,9 +32,14 @@ for (const url of urls) {
   assert(paths.includes('dist/' + url.slice(base.length)), `Missing asset: ${url}`);
 }
 const scripts = (await Promise.all(paths.filter(p => p.endsWith('.js')).map(p => readFile(p, 'utf8')))).join('\n');
+for (const name of ['rochester-general-hospital', 'asu-old-main', 'ford-rouge-plant']) {
+  const photos = paths.filter(path => basename(path).startsWith(name + '-') && path.endsWith('.jpg'));
+  assert.equal(photos.length, 1, `Expected one bundled photograph for ${name}`);
+  assert(scripts.includes(base + photos[0].slice(5)), `Missing base-prefixed photograph URL for ${name}`);
+}
 const csvUrls = new Set([...scripts.matchAll(/\/cs1710-project\/assets\/[A-Za-z0-9_.-]+\.csv/g)].map(m => m[0]));
 const expected = (await readdir('data/processed')).filter(p => p.endsWith('.csv'));
-assert.equal(expected.length, 17, 'Review intentional changes to downloadable data');
+assert.equal(expected.length, 19, 'Review intentional changes to downloadable data');
 assert.equal(csvUrls.size, expected.length, 'Each CSV needs a base-prefixed download URL');
 assert.equal(paths.filter(p => p.endsWith('.csv')).length, expected.length);
 for (const name of expected) {
@@ -63,4 +68,4 @@ if (process.argv[2]) {
   }
   console.log(`HTTP verification passed for all ${paths.length} files at ${site}`);
 }
-console.log(`Pages artifact verified: ${paths.length} files, 17 unchanged CSVs, all asset URLs under ${base}; no raw archives or source maps.`);
+console.log(`Pages artifact verified: ${paths.length} files, ${expected.length} unchanged CSVs, all asset URLs under ${base}; no raw archives or source maps.`);

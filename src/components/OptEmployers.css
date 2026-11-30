@@ -1,0 +1,69 @@
+.ice-employer-finder {
+  background: var(--paper);
+  color: var(--ink);
+  padding: clamp(18px, 3vw, 40px);
+  border-top: 2px solid var(--sage);
+}
+.ice-finder-layout {
+  display: grid;
+  grid-template-columns: minmax(260px, .95fr) minmax(0, 2fr);
+  gap: clamp(24px, 5vw, 72px);
+  align-items: center;
+}
+.ice-finder-controls { min-width: 0; }
+.ice-finder-controls label, .ice-profile figcaption {
+  display: block;
+  font: 600 15px/1.4 var(--display);
+  color: var(--ink);
+}
+.ice-finder-controls input {
+  width: 100%;
+  min-height: 44px;
+  border: 1px solid var(--sage);
+  background: white;
+  color: var(--ink);
+  padding: 9px 12px;
+  margin: 8px 0 14px;
+  font: 400 16px/1.4 var(--display);
+}
+.ice-finder-result { overflow-wrap: anywhere; }
+.ice-finder-result h3 { font: 650 clamp(22px, 2.5vw, 32px)/1.08 var(--display); }
+.ice-finder-position, .ice-finder-breakdown, .ice-source-row, .ice-finder-note,
+.ice-employer-finder .ice-counting-note {
+  color: var(--muted);
+  font: 400 13px/1.6 var(--display);
+}
+.ice-finder-position { margin: 4px 0 9px; }
+.ice-finder-count { font-size: 14px; }
+.ice-finder-count strong { color: var(--accent); font-size: 28px; font-variant-numeric: tabular-nums; }
+.ice-source-row, .ice-match-note a, .ice-suggestions button { text-underline-offset: 3px; }
+.ice-source-row { display: inline-block; margin-top: 5px; }
+.ice-match-note { margin-top: 13px; font: 500 13px/1.55 var(--display); }
+.ice-match-note a { color: var(--sage); }
+.ice-suggestions { display: flex; flex-wrap: wrap; gap: 2px 14px; }
+.ice-suggestions button { min-height: 44px; background: none; border: 0; padding: 0; color: var(--sage); text-decoration: underline; text-align: left; }
+.ice-profile { min-width: 0; margin: 0; }
+.ice-profile svg { display: block; width: 100%; margin-top: 8px; }
+.ice-profile text { fill: var(--muted); font: 11px var(--display); }
+.ice-profile-rule { stroke: var(--line); }
+.ice-profile-dot { fill: var(--sage); }
+.ice-profile-active { fill: var(--accent); stroke: var(--paper); stroke-width: 2px; }
+.ice-profile-guide { stroke: var(--accent); stroke-dasharray: 3 2; }
+.ice-counting-note { max-width: 88ch; margin: 18px 0 12px; }
+.ice-employer-finder .viz-data { margin-bottom: 0; }
+@media (max-width: 720px) {
+  .ice-finder-layout { grid-template-columns: minmax(0, 1fr); gap: 22px; }
+}
+.ice-type-key {display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:6px;font-size:12px;color:var(--muted);}
+.ice-type-key span {display:inline-flex;align-items:center;gap:6px;}
+.ice-type-key i {width:9px;height:9px;border-radius:50%;display:inline-block;}
+.ice-type-key b {color:var(--ink);}
+.ice-profile-dot {cursor:pointer;stroke:#fff;stroke-width:.6;}
+.ice-profile-dot.ice-type-university,.ice-type-key i.ice-type-university {fill:var(--red);background:var(--red);}
+.ice-profile-dot.ice-type-hospital,.ice-type-key i.ice-type-hospital {fill:#e0a030;background:#e0a030;}
+.ice-profile-dot.ice-type-other,.ice-type-key i.ice-type-other {fill:#8fa6c4;background:#8fa6c4;}
+.ice-profile .ice-profile-active {fill:none;stroke:var(--navy);stroke-width:2px;}
+.ice-profile .ice-profile-guide {stroke:var(--navy);stroke-dasharray:3 2;}
+.ice-profile .ice-profile-name {fill:var(--ink);font:700 12px var(--display);stroke:#fff;stroke-width:3px;paint-order:stroke;pointer-events:none;}
+.ice-type-note {font-size:12.5px;line-height:1.5;color:var(--muted);margin-top:6px;}
+.ice-type-note b {color:var(--ink);}

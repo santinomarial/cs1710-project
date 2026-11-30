@@ -1,73 +1,67 @@
 import { useState } from "react";
-import { scaleBand } from "d3";
 import { employerDistribution, number } from "../data";
-import { distributionScale, percentage } from "../distribution";
-import { ChartMeta, Tooltip, useChartWidth } from "./ChartPrimitives";
+import { percentage, shareShiftLayout } from "../distribution";
+import { ChartMeta, useChartWidth } from "./ChartPrimitives";
 import "./EmployerDistribution.css";
 
 export default function EmployerDistribution() {
   const { total, bins } = employerDistribution;
   const [selected, setSelected] = useState(1);
-  const [measure, setMeasure] = useState("employer_share_percent");
   const [showTable, setShowTable] = useState(false);
   const [chartRef, width] = useChartWidth(640);
   const [hovered, setHovered] = useState(null);
   const preview = bins.find(row => row.bin_order === hovered);
-  const single = bins[0];
-  const active = bins.find(row => row.bin_order === selected);
-  const byEmployers = measure === "employer_share_percent";
-  const axisLabel = byEmployers ? "Share of employer groups (%)" : "Share of initial approvals (%)";
-  const x = distributionScale(width);
-  const y = scaleBand().domain(bins.map(row => row.bin_order)).range([62, 369]).paddingInner(0.34);
+  const active = preview ?? bins.find(row => row.bin_order === selected);
+  const narrow = width < 560;
+  const H = 470;
+  const colW = narrow ? 30 : 54;
+  const xL = narrow ? 64 : Math.min(260, width * .26);
+  const xR = narrow ? width - 118 - colW : width - Math.max(xL, 200) - colW;
+  const layout = shareShiftLayout(bins, 40, H - 12);
   return (
     <figure className="distribution-panel" aria-labelledby="distribution-heading">
-      <div className="distribution-heading"><h3 id="distribution-heading">Most sponsors had one approval. Their share of approvals was smaller.</h3></div>
+      <div className="distribution-heading"><h3 id="distribution-heading">Share of employer groups vs. share of approvals, by approvals per group</h3></div>
       <ChartMeta source="USCIS Employer Data Hub" href={total.source_url} period="FY2025 · Oct 2024–Sep 2025" unit="Approved initial petitions, not applications filed or unique workers" />
-      <div className="distribution-callout" aria-label="One-approval employer groups: two denominators">
-        <div><strong>{percentage(single.employer_share_percent)}</strong><span>of named employer groups had <b>one initial approval</b></span><small>{number(single.employer_count)} of {number(total.population_employers)} groups</small></div>
-        <div><strong>{percentage(single.approval_share_percent)}</strong><span>of initial approvals went to <b>those same groups</b></span><small>{number(single.initial_approvals)} of {number(total.population_initial_approvals)} approvals</small></div>
-      </div>
-      <div className="distribution-controls" role="group" aria-label="Distribution measure">
-        <button aria-pressed={byEmployers} onClick={() => setMeasure("employer_share_percent")}>% of employer groups</button>
-        <button aria-pressed={!byEmployers} onClick={() => setMeasure("approval_share_percent")}>% of approvals</button>
-      </div>
-      <p className="distribution-denominator" role="status"><b>Each bar:</b> {byEmployers ? `groups in that bin ÷ ${number(total.population_employers)} named employer groups` : `initial approvals in that bin ÷ ${number(total.population_initial_approvals)} initial approvals`}.</p>
       <p className="distribution-instruction" id="distribution-instruction">
-        Hover or focus to preview; click or Enter to pin a row. Both views use a 0–100% scale.
+        Left: each bin’s share of the {number(total.population_employers)} named employer groups. Right: its share of the {number(total.population_initial_approvals)} initial approvals. Hover or focus a band to preview; click or press Enter to pin it.
       </p>
       <div className="distribution-plot" ref={chartRef}>
-      <svg viewBox={`0 0 ${width} 440`} className="distribution-chart" role="group"
+      <svg viewBox={`0 0 ${width} ${H}`} className="distribution-chart share-shift" role="group"
         aria-labelledby="distribution-svg-title" aria-describedby="distribution-instruction distribution-limits">
-        <title id="distribution-svg-title">FY2025 initial H-1B distribution: {axisLabel}</title>
-        <text x="8" y="17" className="distribution-axis-title">Initial approvals per employer group</text>
-        {x.ticks(width < 400 ? 2 : 4).map(tick => (
-          <g key={tick} aria-hidden="true">
-            <line x1={x(tick)} x2={x(tick)} y1="40" y2="388" className="distribution-grid" />
-            <text x={x(tick)} y="407" textAnchor="middle">{tick}%</text>
-          </g>
-        ))}
-        {bins.map(row => (
-          <g key={row.bin_order} className={`distribution-mark ${selected === row.bin_order ? "active" : ""}`}
-            role="button" tabIndex="0" aria-pressed={selected === row.bin_order}
-            aria-label={`${row.bin_label} initial approvals: ${number(row.employer_count)} employer groups, ${number(row.initial_approvals)} approvals. ${percentage(row[measure])} in this view.`}
-            aria-controls="distribution-detail" onPointerEnter={() => setHovered(row.bin_order)} onPointerLeave={() => setHovered(null)}
-            onFocus={() => setHovered(row.bin_order)} onBlur={() => setHovered(null)} onClick={() => { setSelected(row.bin_order); setHovered(null); }}
+        <title id="distribution-svg-title">FY2025 initial H-1B approvals: each employer-size bin's share of employer groups compared with its share of approvals</title>
+        <text x={xL + colW / 2} y="22" textAnchor="middle" className="shift-head">{narrow ? "Groups" : "Employer groups"}</text>
+        <text x={xR + colW / 2} y="22" textAnchor="middle" className="shift-head">{narrow ? "Approvals" : "Initial approvals"}</text>
+        {layout.map(({ bin, left, right, leftLabel, rightLabel }) => {
+          const on = selected === bin.bin_order || hovered === bin.bin_order;
+          const mid = (xL + colW + xR) / 2;
+          const ribbon = `M${xL + colW},${left[0]} C${mid},${left[0]} ${mid},${right[0]} ${xR},${right[0]} L${xR},${right[1]} C${mid},${right[1]} ${mid},${left[1]} ${xL + colW},${left[1]} Z`;
+          return <g key={bin.bin_order} className={`distribution-mark shift-band ${on ? "active" : ""} ${selected === bin.bin_order ? "pinned" : ""}`}
+            role="button" tabIndex="0" aria-pressed={selected === bin.bin_order}
+            aria-label={`${bin.bin_label} initial approvals per group: ${percentage(bin.employer_share_percent)} of employer groups, ${percentage(bin.approval_share_percent)} of initial approvals.`}
+            aria-controls="distribution-detail" onPointerEnter={() => setHovered(bin.bin_order)} onPointerLeave={() => setHovered(null)}
+            onFocus={() => setHovered(bin.bin_order)} onBlur={() => setHovered(null)} onClick={() => { setSelected(bin.bin_order); setHovered(null); }}
             onKeyDown={event => {
-              if (event.key === "Enter" || event.key === " ") { event.preventDefault(); setSelected(row.bin_order); setHovered(null); }
+              if (event.key === "Enter" || event.key === " ") { event.preventDefault(); setSelected(bin.bin_order); setHovered(null); }
             }}>
-            <rect x="3" y={y(row.bin_order) - 6} width={width - 6} height={y.bandwidth() + 12} rx="3" className="distribution-hit" />
-            <text x="8" y={y(row.bin_order) + y.bandwidth() / 2 + 4} className="distribution-category">{row.bin_label}</text>
-            <rect x={x(0)} y={y(row.bin_order)} width={x(row[measure]) - x(0)} height={y.bandwidth()} className="distribution-bar" />
-            <text x={x(row[measure]) + 6} y={y(row.bin_order) + y.bandwidth() / 2 + 4} className="distribution-value">{percentage(row[measure])}</text>
-          </g>
-        ))}
-        <line x1={x(0)} x2={x(100)} y1="388" y2="388" className="distribution-baseline" />
-        <text x={width / 2} y="434" textAnchor="middle" className="distribution-axis-title">{axisLabel}</text>
+            <path d={ribbon} className="shift-ribbon"/>
+            <rect x={xL} y={left[0]} width={colW} height={Math.max(left[1] - left[0], .8)} className="shift-segment"/>
+            <rect x={xR} y={right[0]} width={colW} height={Math.max(right[1] - right[0], .8)} className="shift-segment"/>
+            <line x1={xL - 4} x2={xL - 14} y1={(left[0] + left[1]) / 2} y2={leftLabel} className="shift-leader"/>
+            <text x={xL - 18} y={leftLabel + 4} textAnchor="end" className="shift-label">
+              {!narrow && <tspan className="shift-bin">{bin.bin_label === "1" ? "1 approval" : `${bin.bin_label} approvals`}</tspan>}
+              <tspan className="shift-value" dx={narrow ? 0 : 8}>{percentage(bin.employer_share_percent)}</tspan>
+            </text>
+            <line x1={xR + colW + 4} x2={xR + colW + 14} y1={(right[0] + right[1]) / 2} y2={rightLabel} className="shift-leader"/>
+            <text x={xR + colW + 18} y={rightLabel + 4} className="shift-label">
+              <tspan className="shift-value">{percentage(bin.approval_share_percent)}</tspan>
+              <tspan className="shift-bin" dx="6">{narrow ? bin.bin_label : `to groups with ${bin.bin_label}`}</tspan>
+            </text>
+          </g>;
+        })}
       </svg>
-      {preview && <Tooltip><strong>{preview.bin_label} initial approvals per employer group</strong><span>{number(preview.employer_count)} / {number(total.population_employers)} groups · {percentage(preview.employer_share_percent)}</span><span>{number(preview.initial_approvals)} / {number(total.population_initial_approvals)} approvals · {percentage(preview.approval_share_percent)}</span></Tooltip>}
       </div>
       <div className="distribution-detail" id="distribution-detail" role="status" aria-live="polite" aria-atomic="true">
-        <strong>Pinned: {active.bin_label} initial approvals per employer group</strong>
+        <strong>{preview ? "Preview" : "Pinned"}: employer groups with {active.bin_label} initial approval{active.bin_label === "1" ? "" : "s"}</strong>
         <p>{number(active.employer_count)} groups ({percentage(active.employer_share_percent)} of {number(total.population_employers)})
           account for {number(active.initial_approvals)} approvals ({percentage(active.approval_share_percent)} of {number(total.population_initial_approvals)}).</p>
         <span>Initial = new employment + new concurrent employment. Continuing categories are excluded. Approved petitions are not unique workers.</span>

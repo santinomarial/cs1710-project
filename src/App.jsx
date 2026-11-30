@@ -1,27 +1,41 @@
+import { useEffect, useLayoutEffect } from "react";
+import StudentAtlas from "./atlas/StudentAtlas";
+import campusPhoto from "./assets/photos/asu-old-main.jpg";
+import fordPhoto from "./assets/photos/ford-rouge-plant.jpg";
+import EmployerStory from "./components/EmployerStory";
+import ChapterNav from "./components/ChapterNav";
 import OptChart from "./components/OptChart";
 import EmployerTable from "./components/EmployerTable";
 import EmployerDistribution from "./components/EmployerDistribution";
 import IndustryChart from "./components/IndustryChart";
 import EmployerComparison from "./components/EmployerComparison";
-import WageProposal from "./components/WageProposal";
-import OptEmployers from "./components/OptEmployers";
+import PolicyImplications from "./components/PolicyImplications";
+import ReportCover from "./components/ReportCover";
+import PartDivider from "./components/PartDivider";
+import FieldsChart, { fieldFacts } from "./components/FieldsChart";
+import SponsorMap from "./atlas/SponsorMap";
+import SponsorDots from "./components/SponsorDots";
+import OptEmployers, { typeSummary } from "./components/OptEmployers";
 import {
   distribution,
   downloads,
-  growth,
+  employers,
   primaryIndustries,
-  latest,
+  overlap,
   manifest,
   nfapUrl,
   number,
+  opt,
   optUrl,
   validation,
 } from "./data";
 
-function Chapter({ n, children, light = false }) {
+const arizonaState = overlap.find(row => row.employer_name === "Arizona State University");
+const ford = employers.find(row => row.employer_key === "FORD MOTOR COMPANY");
+
+function Chapter({ children, light = false }) {
   return (
     <div className={`chapter ${light ? "light" : ""}`}>
-      <span>{n}</span>
       {children}
     </div>
   );
@@ -81,210 +95,174 @@ const sourceLinks = [
 ];
 
 export default function App() {
+  useLayoutEffect(() => {
+    const hash = window.location.hash;
+    const id = hash.slice(1);
+    const target = document.getElementById(id.startsWith("compare-") ? "comparison-detail" : id);
+    if (!target || id === "top") return;
+    // The charts above a deep link measure their responsive axes on first paint.
+    // Align the anchor once those measurements and native scroll restoration finish.
+    let frame;
+    function align() {
+      frame = requestAnimationFrame(() => {
+        frame = requestAnimationFrame(() => {
+          if (window.location.hash === hash) target.scrollIntoView();
+        });
+      });
+    }
+    const controller = new AbortController();
+    function stop() {
+      cancelAnimationFrame(frame);
+      controller.abort();
+    }
+    for (const event of ["wheel", "touchstart", "pointerdown", "keydown", "hashchange"]) {
+      window.addEventListener(event, stop, { passive: true, signal: controller.signal });
+    }
+    if (document.readyState === "complete") align();
+    else window.addEventListener("load", align, { once: true, signal: controller.signal });
+    return stop;
+  }, []);
+  // Chapter headings rise into place once as they enter the viewport.
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) return;
+    const targets = document.querySelectorAll(".section-intro, .atlas-head, .crossing-intro, .policy-lede, .industry-photo-intro");
+    const observer = new IntersectionObserver(entries => entries.forEach(entry => {
+      if (entry.isIntersecting) { entry.target.classList.add("is-revealed"); observer.unobserve(entry.target); }
+    }), { rootMargin: "0px 0px -8% 0px" });
+    targets.forEach(target => {
+      if (target.getBoundingClientRect().top > window.innerHeight) { target.classList.add("scroll-reveal"); observer.observe(target); }
+    });
+    return () => observer.disconnect();
+  }, []);
   return (
     <>
-      <a className="skip-link" href="#main">
+      <a className="skip-link" href="#main" onClick={event => { event.preventDefault(); document.getElementById("main").focus(); }}>
         Skip to content
       </a>
-      <header className="site-header">
-        <a className="brand" href="#top">
-          <span className="brand-mark" aria-hidden="true">
-            i.
-          </span>
-          <span>
-            INTERNATIONAL
-            <br />
-            <b>TALENT IN AMERICA</b>
-          </span>
-        </a>
-        <nav aria-label="Main navigation">
-          <a href="#growth">The story</a>
-          <a href="#employers">Employers</a>
-          <a href="#comparison">Compare the evidence</a>
-          <a href="#sources">Sources & method</a>
-        </nav>
-        <span className="edition">
-          CS1710 <span> / </span> PROTOTYPE 3
-        </span>
-      </header>
-      <main id="main">
-        <section className="hero wrap" id="top">
-          <div className="hero-copy">
-            <div className="eyebrow">
-              <span className="tiny-dot" /> A DATA STORY ABOUT WORK &
-              OPPORTUNITY
-            </div>
-            <h1>
-              Beyond the
-              <br />
-              <em>usual names.</em>
-            </h1>
-            <p className="hero-question">
-              Is H-1B sponsorship limited to a few major technology companies?
-            </p>
-            <p className="hero-description">
-              Follow the evidence from international education to the employers
-              seeking global talent. A broader picture of America’s workforce
-              comes into view.
-            </p>
-            <a className="button primary" href="#growth">
-              Explore the story <span>↓</span>
-            </a>
-            <div className="hero-meta">
-              HARVARD CS1710 <span>·</span> DATA VISUALIZATION <span>·</span>{" "}
-              FALL 2026
-            </div>
-          </div>
-          <aside className="hero-index" aria-label="Evidence at a glance">
-            <div className="index-heading">
-              <span>THE EVIDENCE</span>
-              <span>01—03</span>
-            </div>
-            <a href="#growth" className="evidence-item">
-              <span className="evidence-number">01 / EDUCATION</span>
-              <strong>{number(latest.opt_students)}</strong>
-              <p>students on Optional Practical Training</p>
-              <div>
-                Open Doors · {latest.academic_year} <span>↗</span>
-              </div>
-            </a>
-            <a href="#employers" className="evidence-item">
-              <span className="evidence-number">02 / EMPLOYERS</span>
-              <strong>
-                {number(distribution.employers_with_initial_approval)}
-              </strong>
-              <p>named employer groups with initial H-1B approvals</p>
-              <div>
-                USCIS export · FY2025 <span>↗</span>
-              </div>
-            </a>
-            <a href="#industries" className="evidence-item">
-              <span className="evidence-number">03 / INDUSTRIES</span>
-              <strong>
-                {primaryIndustries.filter(d => d.naics_code).length}
-                <span className="number-qualifier">categories</span>
-              </strong>
-              <p>reported industry sectors with initial approvals</p>
-              <div>
-                USCIS export · FY2025 <span>↗</span>
-              </div>
-            </a>
-            <p className="index-note">
-              Different populations. Different reporting periods.
-              <br />
-              Read together, with care.
-            </p>
-          </aside>
-        </section>
-        <div className="story-strip">
+      <div className="story-shell" id="top">
+      <ChapterNav />
+      <div className="story-reader">
+      <main id="main" tabIndex={-1}>
+        <section id="opening" tabIndex={-1} aria-label="Introduction"><ReportCover /></section>
+
+        <PartDivider part="1" title="The students" figure={number(opt.at(-1).total_international_students)} next="Where they study">
+          International students in the U.S. in {opt.at(-1).academic_year}, the most Open Doors has recorded. Before asking who sponsors them, start with <b>where they study</b>, <b>what they study</b> and <b>how many stay on to work</b>.
+        </PartDivider>
+
+        <StudentAtlas />
+
+        <section className="section soft-section" id="fields" tabIndex={-1}>
           <div className="wrap">
-            <span>THE QUESTION</span>
-            <p>
-              Who participates, where do they work, and what can the data
-              actually tell us?
-            </p>
-            <span aria-hidden="true">↓</span>
-          </div>
-        </div>
-
-        <nav className="chapter-nav wrap" aria-label="Story chapters">
-          <a href="#growth"><span>01</span> OPT growth</a><a href="#opt-employers"><span>02</span> OPT employers</a><a href="#employers"><span>03</span> Sponsorship</a><a href="#industries"><span>04</span> Industries</a><a href="#comparison"><span>05</span> Compare</a><a href="#wages"><span>06</span> Wages</a><a href="#implications"><span>07</span> Implications</a>
-        </nav>
-
-        <section className="wrap section" id="growth">
-          <Chapter n="01">FROM CAMPUS TO THE WORKFORCE</Chapter>
-          <div className="section-intro">
-            <h2>OPT participation<br /><em>rose {growth.toFixed(1)}% in a year.</em></h2>
-            <p>In {latest.academic_year}, Open Doors counted {number(latest.opt_students)} students on OPT within its total of {number(latest.total_international_students)} international students.</p>
-          </div>
-          <OptChart />
-          <details className="section-methods"><summary>What OPT measures & coverage limits</summary><p>OPT is work authorization for eligible F-1 students. Open Doors reports OPT participants separately from enrolled students; these are not H-1B approvals. Its international-student totals included students studying online outside the U.S. in 2020/21–2022/23. Long-run comparisons span reporting changes. <a href="#sources">See methodology.</a></p></details>
-        </section>
-
-        <section className="section soft-section" id="opt-employers">
-          <div className="wrap">
-            <Chapter n="02">WHERE OPT PARTICIPANTS WORK</Chapter>
+            <Chapter>WHAT THEY STUDY</Chapter>
             <div className="section-intro">
-              <h2>Companies and campuses.<br /><em>Both employ OPT participants.</em></h2>
-              <p>Amazon leads ICE’s calendar-2024 top-200 employer list, which also includes universities and other organizations.</p>
+              <h2>One in four now studies<br /> <em>math or computer science.</em></h2>
+              <p>In {fieldFacts.first.year}, {Math.round(fieldFacts.mcsShareFirst * 100)}% of international students did. Math and computer science has been the largest field since {fieldFacts.mcsLeaderSince}, ahead of engineering and business. Most of these degrees qualify for the STEM extension of OPT, the work authorization in the next chapter.</p>
+            </div>
+            <FieldsChart />
+          </div>
+        </section>
+
+        <section className="wrap section" id="growth" tabIndex={-1}>
+          <OptChart />
+          <details className="section-methods"><summary>What OPT measures & coverage limits</summary><p>The monthly view counts a person once per month across eligible authorization records in the corrected SEVIS fiscal-year files. Authorization can include time between jobs. Reliable continuous coverage ends in September 2022. The academic-year view uses Open Doors survey counts of enrolled students and OPT participants through 2024/25. Its totals for 2020/21–2022/23 also cover students enrolled online outside the U.S. The two sources have different populations and reporting periods. <a href="#sources">See methodology.</a></p></details>
+        </section>
+
+        <section className="section soft-section" id="opt-employers" tabIndex={-1}>
+          <div className="wrap">
+            <Chapter>WHERE OPT PARTICIPANTS WORK</Chapter>
+            <div className="section-intro">
+              <h2>Universities are among<br /> <em>the largest OPT employers.</em></h2>
+              <p>Amazon comes first, but the University of California comes second, and {typeSummary.university.employers} of the 200 names ICE published for calendar 2024 are universities. Look up an employer you know to see where it falls.</p>
             </div>
             <OptEmployers />
           </div>
         </section>
 
-        <section className="dark-section section" id="employers">
+        <PartDivider part="2" title="The sponsors" figure={number(distribution.employers_with_initial_approval)} next="How big they are">
+          Named employer groups received at least one initial H-1B approval in FY2025. The next three chapters ask <b>how big they are</b>, <b>what they do</b> and <b>where they are</b>.
+        </PartDivider>
+
+        <section className="dark-section section" id="employers" tabIndex={-1}>
           <div className="wrap">
-            <Chapter n="03" light>
-              THE PICTURE GETS BIGGER
+            <Chapter light>
+              H-1B PETITIONS
             </Chapter>
             <div className="section-intro">
-              <h2>Small sponsors.<br /><em>Broad reach.</em></h2>
-              <p>{distribution.employer_share_1_to_10_initial_approvals}% of the {number(distribution.employers_with_initial_approval)} named employer groups with initial approvals in FY2025 had ten or fewer.</p>
+              <h2>For most sponsors,<br /><em>one approval.</em></h2>
+              <p>USCIS’s FY2025 employer data reaches beyond ICE’s top 200. Of {number(distribution.employers_with_initial_approval)} named groups with initial approvals, {distribution.employer_share_1_to_10_initial_approvals}% had ten or fewer. Compare their share of employers with their share of approvals.</p>
             </div>
+            <SponsorDots />
             <EmployerDistribution />
             <EmployerTable />
           </div>
         </section>
 
-        <section className="wrap section" id="industries">
-          <Chapter n="04">ACROSS THE ECONOMY</Chapter>
-          <div className="section-intro">
-            <h2>Sponsorship spans<br /><em>20 industry sectors.</em></h2>
-            <p>Professional, scientific and technical services lead FY2025 initial approvals; education, manufacturing and health care also have a substantial presence.</p>
+        <section className="wrap section" id="industries" tabIndex={-1}>
+          <Chapter>ACROSS THE ECONOMY</Chapter>
+          <div className="industry-photo-intro">
+            <div><h2>Which industries sponsor <em>H-1B petitions?</em></h2>
+            <p>USCIS records initial approvals across {primaryIndustries.filter(d => d.naics_code).length} reported industry sectors. Educational services ranks second, ahead of both manufacturing and information.</p></div>
+            <figure><img src={campusPhoto} width="1150" height="669" alt="Old Main on Arizona State University’s Tempe campus."/>
+              <figcaption><span>Arizona State University · <a href={`#compare-${arizonaState.uscis_employer_group_id}`}>{number(arizonaState.h1b_initial_approvals)} initial H-1B approvals in FY{arizonaState.h1b_fiscal_year} ↗</a></span>
+                <span>Old Main, 2021 · <a href="https://commons.wikimedia.org/wiki/File:2021_Arizona_State_University,_Tempe_Campus,_Old_Main.jpg">Beyond My Ken</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> · Cropped view</span></figcaption></figure>
           </div>
           <IndustryChart />
         </section>
 
-        <section className="soft-section section" id="comparison">
+        <section className="section soft-section" id="geography" tabIndex={-1}>
           <div className="wrap">
-            <Chapter n="05">TWO DATASETS, ONE EMPLOYER LENS</Chapter>
+            <Chapter>WHERE SPONSORS ARE</Chapter>
+            <div className="industry-photo-intro photo-left">
+              <div><h2>Sponsors file from<br /> <em>every state.</em></h2>
+              <p>California, Texas and New York lead, but even Vermont had 31 named employer groups with an initial approval. Compare each state’s sponsors with the international students it hosts. A state you picked on the student map stays selected here.</p></div>
+              <figure><img src={fordPhoto} width="1150" height="529" alt="Rooftops of Ford’s Rouge truck plant in Dearborn, Michigan, with the Ford logo on a rooftop structure."/>
+                <figcaption><span>Ford Motor Company, Michigan · {number(ford.initial_approvals)} initial H-1B approvals in FY{ford.fiscal_year} (<a href={nfapUrl}>NFAP</a>)</span>
+                  <span>Rouge F-150 plant, Dearborn, 2015 · <a href="https://commons.wikimedia.org/wiki/File:Ford_F-150_Rouge_Plant_-_panoramio.jpg">Aaron Zhu</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a> · Cropped view</span></figcaption></figure>
+            </div>
+            <SponsorMap />
+          </div>
+        </section>
+
+        <PartDivider part="3" title="The same names, two records" figure={overlap.length} next="Who ranks first?">
+          Employers whose names we could match between ICE’s OPT list and USCIS’s H-1B records. Matching names is not tracing people: the two sources count <b>different events in different periods</b>.
+        </PartDivider>
+
+        <EmployerStory />
+
+        <section className="soft-section section" id="comparison" tabIndex={-1}>
+          <div className="wrap">
+            <Chapter>EMPLOYER NAME MATCHES</Chapter>
             <div className="section-intro">
-              <h2>Shared names.<br /><em>Different measures.</em></h2>
-              <p>For 47 conservatively matched names, compare calendar-2024 OPT/STEM OPT participation with FY2025 initial H-1B approvals.</p>
+              <h2>Find an employer.<br /> <em>Read both records.</em></h2>
+              <p>Search the accepted employer names, switch between OPT measures, or inspect the original ICE and USCIS records for any point.</p>
             </div>
             <EmployerComparison />
           </div>
         </section>
 
-        <section className="wrap section" id="wages">
-          <Chapter n="06">WHAT THE WAGE DATA COULD SAY</Chapter>
-          <div className="section-intro">
-            <h2>The wage question<br /><em>remains open.</em></h2>
-            <p>Comparing offered H-1B wages with occupational medians requires matched DOL/BLS data that are not yet available.</p>
-          </div>
-          <WageProposal />
+        <PartDivider part="4" title="What it means" next="What the evidence showed">
+          Five views, one pattern: the reach of OPT and the H-1B program extends <b>well beyond the companies that dominate the debate</b>.
+        </PartDivider>
+
+        <section className="wrap section" id="implications" tabIndex={-1}>
+          <PolicyImplications />
         </section>
 
-        <section className="wrap section conclusion" id="implications">
-          <Chapter n="07">IMPLICATIONS FOR POLICY</Chapter>
-          <div className="section-intro">
-            <h2>
-              See the breadth.
-              <br />
-              <em>Respect the limits.</em>
-            </h2>
-            <div>
-              <p>OPT and H-1B policy discussions should account for employers across sectors, including universities, hospitals and manufacturers.</p>
-              <p className="small">These aggregate data do not track individual OPT-to-H-1B transitions or establish the effects of policy changes.</p>
-              <a className="button outline" href="#sources">
-                Inspect the evidence <span>↓</span>
-              </a>
-            </div>
-          </div>
-        </section>
-
-        <section className="sources-section section" id="sources">
+        <section className="sources-section section" id="sources" tabIndex={-1}>
           <div className="wrap">
-            <Chapter n="08">DATA SOURCES & METHODOLOGY</Chapter>
+            <Chapter>DATA SOURCES & METHODOLOGY</Chapter>
             <div className="sources-heading">
-              <h2>Open to inspection.</h2>
+              <h2>Sources &amp; methods.</h2>
               <p>
-                Prototype 3 · Source retrieval attempted October 25, 2026.
-                <br />
-                Every displayed statistic traces to a downloaded source.
+                Use the original releases and cleaned tables to check the figures.
               </p>
             </div>
             <div className="sources-grid">
+              <a className="source-card" href="https://github.com/Institute-for-Progress/OPT-observatory">
+                <div><span className="eyebrow">ICE SEVIS · Institute for Progress</span><span aria-hidden="true">↗</span></div>
+                <h3>Monthly OPT authorizations</h3>
+                <span className="source-status available">October 2005–September 2022 · corrected January 2026 release</span>
+              </a>
               {sourceLinks.map(([publisher, title, url, file]) => {
                 const record = manifest.find((d) => d.file === file);
                 const available = ["downloaded", "provided_local"].includes(record?.status);
@@ -361,15 +339,6 @@ export default function App() {
                 checksums, cleaning scripts, and validation tests.
               </p>
             </details>
-            <div className="prototype-note">
-              <span className="tiny-dot" />
-              <p>
-                <b>A foundation for further exploration.</b> The OPT trend and
-                FY2025 H-1B employer distribution chart are implemented using
-                processed source data, alongside the industry ranking and employer comparison.
-                The wage comparison remains a proposed design awaiting matched DOL/BLS inputs.
-              </p>
-            </div>
           </div>
         </section>
       </main>
@@ -377,8 +346,10 @@ export default function App() {
         <a className="footer-brand" href="#top">
           International talent in America <span>↑</span>
         </a>
-        <p>A team project for Harvard CS1710 · Fall 2026</p>
+        <p>Harvard CS1710 · Fall 2026</p>
       </footer>
+      </div>
+      </div>
     </>
   );
 }

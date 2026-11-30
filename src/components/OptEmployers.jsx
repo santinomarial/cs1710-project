@@ -1,14 +1,123 @@
 import { useState } from "react";
-import { optEmployers, number } from "../data";
-import { ChartMeta } from "./ChartPrimitives";
+import { max, min, scaleLinear, scaleLog } from "d3";
+import { downloads, optEmployers, overlap, number } from "../data";
+import { ChartMeta, useChartWidth } from "./ChartPrimitives";
+import { employerType, employerTypes } from "../employerTypes";
+import "./OptEmployers.css";
+
+const combined = row => row.total_opt_or_stem_opt_participants;
+const formatCount = count => count === null ? "Not reported" : number(count);
+const year = optEmployers[0].calendar_year;
+const initialRow = optEmployers.find(row => row.employer_name === "Arizona State University") ?? optEmployers[0];
+const csv = downloads.find(file => file.name === "opt_employers.csv");
+
+export const typeSummary = Object.fromEntries(Object.keys(employerTypes).map(type => {
+  const rows = optEmployers.filter(row => employerType(row.employer_name) === type);
+  return [type, { employers: rows.length, participants: rows.reduce((sum, row) => sum + (combined(row) ?? 0), 0) }];
+}));
+const allParticipants = optEmployers.reduce((sum, row) => sum + (combined(row) ?? 0), 0);
+
+function EmployerProfile({ selected, onSelect }) {
+  const [chart, width] = useChartWidth();
+  const [hover, setHover] = useState(null);
+  const bottom = 214;
+  const marks = optEmployers.filter(row => combined(row) !== null);
+  const x = scaleLinear().domain([1, optEmployers.length]).range([52, width - 15]);
+  const y = scaleLog().domain([min(marks, combined) * .85, max(marks, combined) * 1.15]).range([bottom, 13]);
+  const orders = width < 360 ? [1, 100, optEmployers.length] : [1, 50, 100, 150, optEmployers.length];
+  const ticks = [100, 300, 1000, 3000, 10000].filter(t => t >= y.domain()[0] && t <= y.domain()[1]);
+  const shown = hover ?? selected;
+
+  return <figure className="ice-profile" ref={chart}>
+    <figcaption>OPT or STEM OPT participants by employer (log scale)</figcaption>
+    <div className="ice-type-key">{Object.entries(employerTypes).map(([type, label]) =>
+      <span key={type}><i className={`ice-type-${type}`} aria-hidden="true"/>{label} <b>{typeSummary[type].employers}</b></span>)}</div>
+    <svg viewBox={`0 0 ${width} 262`} role="img" aria-labelledby="ice-profile-title ice-profile-desc" onPointerLeave={() => setHover(null)}>
+      <title id="ice-profile-title">Participation across ICE’s published top {optEmployers.length}, calendar {year}</title>
+      <desc id="ice-profile-desc">{`${typeSummary.university.employers} of the ${optEmployers.length} employers are universities, with ${Math.round(100 * typeSummary.university.participants / allParticipants)}% of combined participants.`}{selected
+        ? ` Highlighted: ${selected.employer_name}, source position ${selected.source_order}, ${formatCount(combined(selected))} combined participants.` : ""}</desc>
+      {ticks.map(tick => <g key={tick}>
+        <line className="ice-profile-rule" x1={x(1)} x2={x(optEmployers.length)} y1={y(tick)} y2={y(tick)} />
+        <text x={x(1) - 6} y={y(tick) + 4} textAnchor="end">{number(tick)}</text>
+      </g>)}
+      {marks.map(row => <circle key={row.source_order} className={`ice-profile-dot ice-type-${employerType(row.employer_name)}`}
+        cx={x(+row.source_order)} cy={y(combined(row))} r={width < 425 ? 2.4 : 3.4}
+        onPointerEnter={() => setHover(row)} onClick={() => onSelect(row.employer_name)}><title>{row.employer_name}: {formatCount(combined(row))}</title></circle>)}
+      {shown && combined(shown) !== null && <g className="ice-profile-focus">
+        <line className="ice-profile-guide" x1={x(+shown.source_order)} x2={x(+shown.source_order)} y1={y(combined(shown))} y2={bottom} />
+        <circle className="ice-profile-active" cx={x(+shown.source_order)} cy={y(combined(shown))} r="6" />
+        <text className="ice-profile-name" x={x(+shown.source_order) + (+shown.source_order < 120 ? 10 : -10)} y={y(combined(shown)) - 9}
+          textAnchor={+shown.source_order < 120 ? "start" : "end"}>{shown.employer_name} · {formatCount(combined(shown))}</text>
+      </g>}
+      {orders.map(order => <text key={order} x={x(order)} y={bottom + 19} textAnchor="middle">{order}</text>)}
+      <text x={(x(1) + x(optEmployers.length)) / 2} y="256" textAnchor="middle">Position in the published list</text>
+    </svg>
+    <p className="ice-type-note">Universities: <b>{typeSummary.university.employers}</b> of {optEmployers.length} names and <b>{Math.round(100 * typeSummary.university.participants / allParticipants)}%</b> of combined participants. Types come from the employer name (“University”, “College”, “Institute of Technology”, “Hospital”), not from ICE.</p>
+  </figure>;
+}
 
 export default function OptEmployers() {
-  const [query, setQuery] = useState("");
-  const fmt = n => n === null ? "Not reported" : number(n);
-  const matches = optEmployers.filter(d => d.employer_name.toLowerCase().includes(query.toLowerCase()));
-  return <div className="opt-employer-panel">
-    <div className="opt-employer-lede"><h3>Leading employers,<br /><em>not the whole population.</em></h3><ChartMeta source="ICE / SEVIS" href={optEmployers[0].source_url} period="Calendar 2024 · Jan–Dec" unit="OPT / STEM OPT participation" /><p>This published top-200 list covers leading employers, not all OPT employment or unique students across employers.</p><p className="small">The source’s combined count is independent: OPT and STEM OPT must not be added to reconstruct it. A student can be counted multiple times across programs.</p><a href={optEmployers[0].source_url}>Read the original ICE table ↗</a></div>
-    <div className="opt-ranking"><div className="list-heading"><span>FIRST SIX EMPLOYERS AS LISTED</span><span>COMBINED COUNT</span></div>{optEmployers.slice(0, 6).map(d => <div className="opt-rank-row" key={d.source_order}><span>{String(d.source_order).padStart(2, "0")}</span><div><b>{d.employer_name}</b><small>OPT {fmt(d.opt_participants)} · STEM OPT {fmt(d.stem_opt_participants)}</small></div><strong>{fmt(d.total_opt_or_stem_opt_participants)}</strong></div>)}<p className="small">Combined = total OPT or STEM OPT participation, as reported. Names retain the source’s corporate or campus scope.</p></div>
-    <details className="viz-data"><summary>Explore all 200 source employers <span>+</span></summary><label className="control-label">Search the ICE employer table<input type="search" value={query} onChange={e => setQuery(e.target.value)} placeholder="Employer name" /></label><p className="small" role="status">{matches.length} source records. Blank source cells display as “Not reported”.</p><div className="table-scroll"><table><caption>Calendar 2024 · ICE source counts · not unique people across employers</caption><thead><tr><th>Employer as reported</th><th>Combined</th><th>OPT</th><th>STEM OPT</th><th>PDF page</th></tr></thead><tbody>{matches.map(d => <tr key={d.source_order}><th scope="row">{d.employer_name}{d.name_note && <small className="source-cell-note">{d.name_note}</small>}</th><td>{fmt(d.total_opt_or_stem_opt_participants)}</td><td>{fmt(d.opt_participants)}</td><td>{fmt(d.stem_opt_participants)}</td><td><a href={`${d.source_url}#page=${d.source_page}`}>{d.source_page}</a></td></tr>)}</tbody></table></div></details>
+  const [query, setQuery] = useState(initialRow.employer_name);
+  const [tableQuery, setTableQuery] = useState("");
+  const term = query.trim().toLowerCase();
+  const candidates = optEmployers.filter(row => row.employer_name.toLowerCase().includes(term));
+  const exact = candidates.find(row => row.employer_name.toLowerCase() === term);
+  const selected = exact ?? (candidates.length === 1 ? candidates[0] : null);
+  const accepted = selected && overlap.find(row =>
+    row.source_file === selected.source_file && row.source_page === selected.source_page &&
+    row.source_table_row === selected.source_table_row && row.employer_name === selected.employer_name
+  );
+  const tableRows = optEmployers.filter(row => row.employer_name.toLowerCase().includes(tableQuery.trim().toLowerCase()));
+
+  return <div className="ice-employer-finder">
+    <ChartMeta source="ICE / SEVIS" href={optEmployers[0].source_url} period={`Calendar ${year} · Jan–Dec`} unit="OPT / STEM OPT participation" />
+    <div className="ice-finder-layout">
+      <div className="ice-finder-controls">
+        <label htmlFor="ice-employer-search">Find an employer</label>
+        <input id="ice-employer-search" type="search" list="ice-employer-names" autoComplete="off"
+          value={query} onChange={event => setQuery(event.target.value)} onFocus={event => event.target.select()}
+          placeholder="Type a name, such as Google" />
+        <datalist id="ice-employer-names">{optEmployers.map(row =>
+          <option key={row.source_order} value={row.employer_name} />)}</datalist>
+        <div className="ice-finder-result" aria-live="polite" aria-atomic="true">
+          {selected ? <>
+            <h3>{selected.employer_name}</h3>
+            <p className="ice-finder-position">Position {selected.source_order} of {optEmployers.length}</p>
+            <p className="ice-finder-count"><strong>{formatCount(combined(selected))}</strong> combined participants</p>
+            <p className="ice-finder-breakdown">OPT {formatCount(selected.opt_participants)} · STEM OPT {formatCount(selected.stem_opt_participants)}</p>
+            {selected.name_note && <p className="ice-finder-note">{selected.name_note}</p>}
+            <a className="ice-source-row" href={`${selected.source_url}#page=${selected.source_page}`}>
+              ICE page {selected.source_page}, row {selected.source_table_row} ↗
+            </a>
+            {accepted ? <p className="ice-match-note"><a href={`#compare-${accepted.uscis_employer_group_id}`}>Compare this name with its FY2025 H-1B record →</a></p>
+              : <p className="ice-match-note">No accepted H-1B name match. Sponsorship under another name remains possible.</p>}
+          </> : <>
+            <p>{candidates.length ? `${candidates.length} names in the list. Choose one or keep typing.`
+              : "No matching name in ICE’s published top 200. Other employers also hosted OPT participants."}</p>
+            {!!candidates.length && <div className="ice-suggestions">{candidates.slice(0, 4).map(row =>
+              <button key={row.source_order} type="button" onClick={() => setQuery(row.employer_name)}>{row.employer_name}</button>)}</div>}
+          </>}
+        </div>
+      </div>
+      <EmployerProfile selected={selected} onSelect={setQuery} />
+    </div>
+    <p className="ice-counting-note">ICE reports the combined count separately. A student can appear in both the OPT and STEM OPT columns, so adding them would double-count some participants. The list covers {optEmployers.length} employers and does not deduplicate students across employers.</p>
+    <details className="viz-data">
+      <summary>Explore all {optEmployers.length} source employers <span>+</span></summary>
+      <label className="control-label">Search the ICE employer table
+        <input type="search" value={tableQuery} onChange={event => setTableQuery(event.target.value)} placeholder="Employer name" />
+      </label>
+      <p className="small" role="status">{tableRows.length} source records. Blank source cells display as “Not reported”.</p>
+      <div className="table-scroll"><table>
+        <caption>ICE employer records in source order · calendar {year}</caption>
+        <thead><tr><th>Position</th><th>Employer as reported</th><th>Combined</th><th>OPT</th><th>STEM OPT</th><th>PDF page</th></tr></thead>
+        <tbody>{tableRows.map(row => <tr key={row.source_order}>
+          <td>{row.source_order}</td><th scope="row">{row.employer_name}{row.name_note && <small className="source-cell-note">{row.name_note}</small>}</th>
+          <td>{formatCount(combined(row))}</td><td>{formatCount(row.opt_participants)}</td><td>{formatCount(row.stem_opt_participants)}</td>
+          <td><a href={`${row.source_url}#page=${row.source_page}`}>{row.source_page}</a></td>
+        </tr>)}</tbody>
+      </table></div>
+      {csv && <a className="ice-source-row" href={csv.url} download={csv.name}>Download all {optEmployers.length} employer rows (CSV) ↓</a>}
+    </details>
   </div>;
 }
