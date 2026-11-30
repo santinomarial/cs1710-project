@@ -4,23 +4,44 @@ import { COLORS, clamp01, ease, fmt, rgba, useCanvas } from "../canvas";
 import { sponsors } from "../data";
 
 const GOLDEN = Math.PI * (3 - Math.sqrt(5));
-const short = (name) => name
-  .replace(/\b(LLC|INC|CORPORATION|LIMITED|LLP|CO|U S|COM SERVICES|SERVICES)\b/g, "")
-  .replace(/\s+AND\s*$/, "").replace(/\s+/g, " ").trim()
-  .toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase());
+// Display names for the 501+ group. USCIS lists Amazon under 3 filing entities; the galaxy draws them
+// as 1 company star so no company appears twice (counts stay exact, see `merged`).
+const NAMES = {
+  "AMAZON COM SERVICES LLC": "Amazon", "AMAZON DEVELOPMENT CENTER U S INC": "Amazon", "AMAZON WEB SERVICES INC": "Amazon",
+  "META PLATFORMS INC": "Meta", "MICROSOFT CORPORATION": "Microsoft", "GOOGLE LLC": "Google",
+  "TATA CONSULTANCY SERVICES LIMITED": "Tata Consultancy", "APPLE INC": "Apple", "ERNST AND YOUNG U S LLP": "Ernst & Young",
+  "INTEL CORPORATION": "Intel", "NVIDIA CORPORATION": "Nvidia", "JPMORGAN CHASE AND CO": "JPMorgan Chase",
+};
+const BANDS = [
+  { key: "one", label: "Exactly 1 visa", test: (s) => s === 1 },
+  { key: "few", label: "2–10 visas", test: (s) => s > 1 && s <= 10 },
+  { key: "many", label: "11 or more", test: (s) => s > 10 },
+];
 
 /**
- * Every named FY2025 H-1B sponsor as a star. "Sponsors" view: one star per employer, most of the sky
- * filed for one person. "Visas" view: star area = new approvals; twelve giants dominate.
+ * Every named FY2025 H-1B sponsor as a star. "Count sponsors": one star per employer, the vast outer
+ * halo filed for 1 person. "Weight by visas": star area = new approvals; a handful of giants dominate.
+ * Click a ring (or a giant) to focus it.
  */
 export default function Galaxy({ active }) {
   const [mode, setMode] = useState("sponsors");
+  const [tried, setTried] = useState(false);
+  const [band, setBand] = useState(null);
+  const [pin, setPin] = useState(null);
   const [hover, setHover] = useState(null);
-  const anim = useRef({ m: 0, target: 0, born: 0 });
+  const anim = useRef({ m: 0, target: 0 });
+
   const layout = useMemo(() => {
-    const { list, total } = sponsors;
+    // Merge same-company entities among the named giants; everything else stays one star per group.
+    const merged = new Map();
+    const rest = [];
+    for (const d of sponsors.list) {
+      const name = d.name ? NAMES[d.name] ?? d.name : null;
+      if (name) merged.set(name, { size: (merged.get(name)?.size ?? 0) + d.size, name, entities: (merged.get(name)?.entities ?? 0) + 1 });
+      else rest.push(d);
+    }
+    const list = [...merged.values(), ...rest].sort((a, b) => b.size - a.size);
     const N = list.length;
-    // Exact circle packing for the 400 largest; the long tail continues on an area-preserving spiral.
     const TOP = 400;
     const DENSITY = 0.8;
     const circles = list.map((d) => ({ r: Math.sqrt(d.size) }));
@@ -36,7 +57,7 @@ export default function Galaxy({ active }) {
       cum += c.r * c.r;
     }
     const outer = Math.sqrt(cum / DENSITY);
-    return list.map((d, i) => ({
+    const stars = list.map((d, i) => ({
       ...d,
       ar: Math.sqrt((i + 0.5) / N),
       at: i * GOLDEN,
@@ -44,12 +65,14 @@ export default function Galaxy({ active }) {
       by: (circles[i].y - enc.y) / outer,
       br: circles[i].r / outer,
       tone: d.size >= 501 ? 3 : d.size > 10 ? 2 : d.size > 1 ? 1 : 0,
-      total,
+      band: BANDS.findIndex((b) => b.test(d.size)),
     }));
+    const counts = BANDS.map((b) => sponsors.list.filter((d) => b.test(d.size)));
+    return { stars, giants: [...merged.values()], bandCounts: counts.map((c) => c.length), bandVisas: counts.map((c) => c.reduce((s, d) => s + d.size, 0)) };
   }, []);
   anim.current.target = mode === "visas" ? 1 : 0;
   const pointer = useRef(null);
-  const placed = useRef([]);
+  const placed = useRef({ giants: [], R: 1, cx: 0, cy: 0 });
 
   const ref = useCanvas((ctx, w, h, t, dt) => {
     const a = anim.current;
@@ -58,14 +81,14 @@ export default function Galaxy({ active }) {
     const born = clamp01(t / 1800);
     const cx = w / 2;
     const cy = h / 2;
-    const R = Math.min(w, h) * 0.46;
+    const R = Math.min(w * 0.34, h * 0.46);
     const rot = t * 0.000025;
     ctx.clearRect(0, 0, w, h);
-    const fills = [rgba(COLORS.ink, 0.3), rgba(COLORS.ink, 0.55), rgba(COLORS.ink, 0.85), rgba(COLORS.sig, 0.95)];
-    const shown = Math.floor(layout.length * born);
+    const { stars } = layout;
+    const shown = Math.floor(stars.length * born);
     const giants = [];
     for (let i = 0; i < shown; i += 1) {
-      const d = layout[i];
+      const d = stars[i];
       const twist = d.at + rot + d.ar * 2.6;
       const ax = Math.cos(twist) * d.ar;
       const ay = Math.sin(twist) * d.ar;
@@ -73,7 +96,9 @@ export default function Galaxy({ active }) {
       const y = cy + (ay + (d.by - ay) * m) * R;
       const r0 = d.tone === 3 ? 2.6 : d.tone === 2 ? 0.9 : 0.6;
       const r = r0 + (d.br * R - r0) * m;
-      ctx.fillStyle = fills[d.tone];
+      const dimmed = band !== null && d.band !== band;
+      const alpha = [0.35, 0.6, 0.9, 1][d.tone] * (dimmed ? 0.12 : 1);
+      ctx.fillStyle = d.tone === 3 ? rgba(COLORS.sig, alpha) : rgba(band !== null && !dimmed ? COLORS.sig : COLORS.ink, band !== null && !dimmed ? Math.max(alpha, 0.7) : alpha);
       if (r < 1.3) ctx.fillRect(x - r, y - r, r * 2, r * 2);
       else {
         ctx.beginPath();
@@ -82,84 +107,108 @@ export default function Galaxy({ active }) {
       }
       if (d.tone === 3) giants.push({ x, y, r, d });
     }
-    placed.current = giants;
+    placed.current = { giants, R, cx, cy };
+    if (m > 0.6) {
+      ctx.font = "600 11px 'JetBrains Mono', monospace";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      for (const g of giants) {
+        if (g.r < 18) continue;
+        ctx.fillStyle = rgba([4, 7, 13], (m - 0.6) / 0.4);
+        ctx.fillText(g.d.name.toUpperCase().slice(0, Math.floor(g.r / 4.2)), g.x, g.y);
+      }
+    }
     if (m < 0.35) {
-      // Band labels: the one-approval halo, the 2–10 belt, the 11+ core.
       const fade = (1 - m / 0.35) * born;
-      const N = layout.length;
-      const many = layout.filter((d) => d.size > 10).length;
-      const some = layout.filter((d) => d.size > 1).length;
-      ctx.font = "500 10px 'JetBrains Mono', monospace";
+      const N = stars.length;
+      const many = stars.filter((d) => d.size > 10).length;
+      const some = stars.filter((d) => d.size > 1).length;
+      ctx.font = "600 11px 'JetBrains Mono', monospace";
       ctx.textAlign = "left";
       ctx.textBaseline = "middle";
-      [[Math.sqrt(many / N), "11+ APPROVALS", many], [Math.sqrt(some / N), "2–10", some - many], [1, "EXACTLY 1", N - some]].forEach(([rr, label, count], j) => {
-        ctx.strokeStyle = rgba(COLORS.ink, 0.18 * fade);
+      [[Math.sqrt(many / N), 2], [Math.sqrt(some / N), 1], [1, 0]].forEach(([rr, b], j) => {
+        const on = band === b;
+        ctx.strokeStyle = rgba(on ? COLORS.sig : COLORS.ink, (on ? 0.9 : 0.35) * fade);
         ctx.beginPath();
         ctx.arc(cx, cy, rr * R + 3, 0, Math.PI * 2);
         ctx.stroke();
-        const ang = -0.5 - j * 0.12;
+        const ang = 0.2 + j * 0.17;
         const lx = cx + Math.cos(ang) * (rr * R + 3);
         const ly = cy + Math.sin(ang) * (rr * R + 3);
         ctx.beginPath();
         ctx.moveTo(lx, ly);
         ctx.lineTo(cx + R + 30, ly);
         ctx.stroke();
-        ctx.fillStyle = rgba(j === 2 ? COLORS.ink : COLORS.dim, fade);
-        ctx.fillText(`${label} · ${fmt(count)} SPONSORS`, cx + R + 36, ly);
+        ctx.fillStyle = rgba(on ? COLORS.sig : COLORS.ink, fade);
+        ctx.fillText(`${BANDS[b].label.toUpperCase()} · ${fmt(layout.bandCounts[b])} SPONSORS`, cx + R + 36, ly);
       });
     }
-    if (m > 0.6) {
-      ctx.font = "500 10px 'JetBrains Mono', monospace";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      for (const g of giants) {
-        if (g.r < 16) continue;
-        ctx.fillStyle = rgba([10, 12, 6], 0.9 * (m - 0.6) / 0.4);
-        ctx.fillText(short(g.d.name).toUpperCase().slice(0, Math.floor(g.r / 4)), g.x, g.y);
-      }
-    }
     const p = pointer.current;
-    if (p) {
+    if (p && m > 0.6) {
       const hit = giants.find((g) => Math.hypot(g.x - p.x, g.y - p.y) < Math.max(6, g.r));
       if ((hit?.d.name ?? null) !== (hover?.name ?? null)) setHover(hit ? hit.d : null);
     }
     return true;
-  }, active, [layout, mode]);
+  }, active, [layout, mode, band]);
 
-  const ones = layout.filter((d) => d.size === 1).length;
-  const giants = layout.filter((d) => d.size >= 501);
-  const giantSum = giants.reduce((s, d) => s + d.size, 0);
+  const onClick = (e) => {
+    const b = e.currentTarget.getBoundingClientRect();
+    const x = e.clientX - b.left;
+    const y = e.clientY - b.top;
+    const { giants, R, cx, cy } = placed.current;
+    if (mode === "visas") {
+      const hit = giants.find((g) => Math.hypot(g.x - x, g.y - y) < Math.max(6, g.r));
+      setPin(hit ? hit.d : null);
+      return;
+    }
+    const rr = Math.hypot(x - cx, y - cy) / R;
+    const N = layout.stars.length;
+    const many = Math.sqrt(layout.stars.filter((d) => d.size > 10).length / N);
+    const some = Math.sqrt(layout.stars.filter((d) => d.size > 1).length / N);
+    const next = rr > 1.05 ? null : rr <= many ? 2 : rr <= some ? 1 : 0;
+    setBand((cur) => (cur === next ? null : next));
+  };
+
+  const shownGiant = pin ?? hover;
+  const total = sponsors.total;
+  const giantSum = layout.giants.reduce((s, d) => s + d.size, 0);
   return (
     <div className="viz-stage galaxy">
       <canvas
         ref={ref}
+        onClick={onClick}
         onPointerMove={(e) => { const b = e.currentTarget.getBoundingClientRect(); pointer.current = { x: e.clientX - b.left, y: e.clientY - b.top }; }}
         onPointerLeave={() => { pointer.current = null; setHover(null); }}
-        aria-label={`${fmt(layout.length)} employers won approval for a new H-1B worker in FY2025. ${fmt(ones)} of them for exactly one person.`}
+        aria-label={`${fmt(sponsors.list.length)} employers won approval for a new H-1B worker in FY2025. ${fmt(layout.bandCounts[0])} of them for exactly 1 person.`}
         role="img"
       />
       <div className="galaxy-ui">
-        <div className="years" role="group" aria-label="What each star measures">
-          <button type="button" aria-pressed={mode === "sponsors"} onClick={() => setMode("sponsors")}>Count sponsors</button>
-          <button type="button" aria-pressed={mode === "visas"} onClick={() => setMode("visas")}>Weight by visas</button>
+        <div className={`seg ${tried ? "" : "pulse"}`} role="group" aria-label="What each star measures">
+          <button type="button" aria-pressed={mode === "sponsors"} onClick={() => { setMode("sponsors"); setPin(null); }}>Count sponsors</button>
+          <button type="button" aria-pressed={mode === "visas"} onClick={() => { setMode("visas"); setTried(true); setBand(null); }}>Weight by visas</button>
         </div>
-        <span className="label">1 star = 1 employer</span>
+        <span className="try">{mode === "sponsors" ? (tried ? "Click a ring to isolate it" : "Click a ring, then try weight by visas") : "Click a giant to name it"}</span>
       </div>
       <div className="galaxy-readout" aria-live="polite">
-        {hover ? (
+        {mode === "visas" && shownGiant ? (
           <>
-            <span className="label sig">{short(hover.name)}</span>
-            <span className="label"><b>{fmt(hover.size)}</b> new approvals</span>
+            <span className="stat-sm sig">{fmt(shownGiant.size)}</span>
+            <span className="label"><b>{shownGiant.name}</b> new H-1B approvals{shownGiant.entities > 1 ? ` (${shownGiant.entities} filing entities combined)` : ""}</span>
           </>
-        ) : mode === "sponsors" ? (
+        ) : mode === "visas" ? (
           <>
-            <span className="stat-sm">{fmt(ones)}</span>
-            <span className="label">of {fmt(layout.length)} sponsors filed for <b>exactly one person</b></span>
+            <span className="stat-sm sig">{((giantSum / total) * 100).toFixed(1)}%</span>
+            <span className="label">of {fmt(total)} new approvals went to <b>{layout.giants.length} companies</b></span>
+          </>
+        ) : band !== null ? (
+          <>
+            <span className="stat-sm sig">{fmt(layout.bandCounts[band])}</span>
+            <span className="label">sponsors with <b>{BANDS[band].label.toLowerCase()}</b> · {fmt(layout.bandVisas[band])} visas between them</span>
           </>
         ) : (
           <>
-            <span className="stat-sm sig">{fmt(giants.length)}</span>
-            <span className="label">giants hold <b>{((giantSum / layout[0].total) * 100).toFixed(1)}%</b> of {fmt(layout[0].total)} new approvals</span>
+            <span className="stat-sm">{fmt(layout.bandCounts[0])}</span>
+            <span className="label">of {fmt(sponsors.list.length)} sponsors filed for <b>exactly 1 person</b></span>
           </>
         )}
       </div>

@@ -80,8 +80,8 @@ export const fmt = (n) => Math.round(n).toLocaleString("en-US");
 
 export const COLORS = {
   ink: [236, 235, 230],
-  dim: [143, 142, 136],
-  sig: [200, 255, 53],
+  dim: [154, 153, 147],
+  sig: [79, 155, 255],
   alarm: [255, 75, 43],
 };
 export const rgba = ([r, g, b], a) => `rgba(${r},${g},${b},${a})`;

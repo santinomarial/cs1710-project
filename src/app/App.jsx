@@ -12,6 +12,9 @@ const STORE = "adp-viewed";
 const readViewed = () => {
   try { return JSON.parse(localStorage.getItem(STORE) || "[]"); } catch { return []; }
 };
+const introSeen = () => {
+  try { return sessionStorage.getItem("adp-intro") === "1"; } catch { return false; }
+};
 const routeFromHash = () => {
   const id = window.location.hash.replace(/^#\/?/, "");
   return byId[id] || id === "finale" || id === "sources" ? id : "home";
@@ -21,6 +24,7 @@ export default function App() {
   const [route, setRoute] = useState(routeFromHash);
   const [viewed, setViewed] = useState(readViewed);
   const [scanning, setScanning] = useState(null);
+  const [instant, setInstant] = useState(introSeen);
 
   useEffect(() => {
     const on = () => setRoute(routeFromHash());
@@ -28,6 +32,9 @@ export default function App() {
     return () => window.removeEventListener("hashchange", on);
   }, []);
   const navigate = useCallback((to) => {
+    // The title animation plays once per visit; after that the home page appears settled.
+    setInstant(true);
+    try { sessionStorage.setItem("adp-intro", "1"); } catch { /* storage unavailable */ }
     window.location.hash = to === "home" ? "/" : `/${to}`;
     setRoute(to);
   }, []);
@@ -70,18 +77,24 @@ export default function App() {
   const nextUp = people.find((p) => !viewed.includes(p.id));
   const allDone = viewed.length === people.length;
   return (
-    <main className="home">
+    <main className={`home ${instant ? "instant" : ""}`}>
       <header className="home-top">
         <span className="label">CS1710 · 2026</span>
-        <span className="label"><b>{String(viewed.length).padStart(2, "0")}</b> / 03 viewed</span>
+        <span className="label"><b>{viewed.length}</b> of 3 passports viewed</span>
       </header>
       <div className="home-main">
         <div className="home-title">
-          <h1>American Dream, <em>pending</em></h1>
+          <h1 className="title-anim" aria-label="American Dream? Pending">
+            <span className="t-q" aria-hidden="true"><span className="q-text">American Dream?</span><span className="slash" /></span>
+            <span className="t-p" aria-hidden="true">… pending</span>
+          </h1>
           <p>
-            Follow three international students who want to contribute to American society, pay taxes and make
+            Follow 3 international students who want to contribute to American society, pay taxes and make
             something of themselves, in the country they were told is the land of opportunity.
           </p>
+          <div className="home-cue-top">
+            <span className="try">{allDone ? "All 3 viewed · see the final record below" : viewed.length ? `Now open ${nextUp.name}'s passport` : "Click a passport to begin"}</span>
+          </div>
         </div>
         <div className="passports">
           {people.map((p, i) => (
@@ -98,9 +111,9 @@ export default function App() {
         </div>
       </div>
       <footer className="home-foot">
-        <span className="home-cue"><i /><span className="label">{allDone ? "All three viewed" : viewed.length ? `Open ${nextUp.name}'s passport` : "Open a passport"}</span></span>
+        <span className="home-cue"><i /><span className="label">{allDone ? "All 3 stories viewed" : `${3 - viewed.length} ${3 - viewed.length === 1 ? "story" : "stories"} to go`}</span></span>
         {allDone
-          ? <button type="button" className="btn solid" onClick={() => navigate("finale")}>The final record →</button>
+          ? <button type="button" className="btn solid pulse" onClick={() => navigate("finale")}>The final record →</button>
           : <button type="button" className="label" onClick={() => navigate("sources")}>Sources & data</button>}
       </footer>
     </main>
@@ -125,49 +138,79 @@ function Story({ person, nav, onExit }) {
   );
 }
 
+const SHARE_TEXT = "American Dream, Pending: 3 international students, 1 H-1B lottery. Who gets to stay?";
+function Share() {
+  const [copied, setCopied] = useState(false);
+  const url = `${window.location.origin}${window.location.pathname}`;
+  const copy = () => {
+    navigator.clipboard?.writeText(url).then(() => setCopied(true), () => setCopied(false));
+  };
+  const share = () => {
+    if (navigator.share) navigator.share({ title: "American Dream, Pending", text: SHARE_TEXT, url }).catch(() => {});
+    else copy();
+  };
+  const enc = encodeURIComponent;
+  return (
+    <div className="share">
+      <div className="share-row">
+        <button type="button" className="btn solid pulse" onClick={share}>Share this story ↗</button>
+        <button type="button" className="btn" onClick={copy}>{copied ? "Link copied ✓" : "Copy link"}</button>
+      </div>
+      <div className="share-row">
+        <a className="btn" href={`mailto:?subject=${enc("American Dream, Pending")}&body=${enc(`${SHARE_TEXT}\n\n${url}`)}`}>Email</a>
+        <a className="btn" href={`https://twitter.com/intent/tweet?text=${enc(SHARE_TEXT)}&url=${enc(url)}`} target="_blank" rel="noreferrer">Post on X</a>
+        <a className="btn" href={`https://www.linkedin.com/sharing/share-offsite/?url=${enc(url)}`} target="_blank" rel="noreferrer">LinkedIn</a>
+        <a className="btn" href="https://www.house.gov/representatives/find-your-representative" target="_blank" rel="noreferrer">Find your representative ↗</a>
+      </div>
+    </div>
+  );
+}
+
 const NOT = lotteryTotals.registrations - lotteryTotals.selected;
 function Finale({ onHome, onSources }) {
   const pages = [
     { key: "seasons", render: () => (
       <div className="finale-copy">
         <span className="date">FY2021 – FY2026</span>
-        <h2 className="headline">Six lottery seasons.</h2>
-        <p className="label">Every dot is 100 H-1B registrations</p>
+        <h2 className="headline">6 lottery seasons</h2>
+        <p className="label plate">Every dot is 100 H-1B registrations</p>
       </div>
     ) },
     { key: "selected", render: () => (
       <div className="finale-copy">
         <p className="stat sig">{fmt(lotteryTotals.selected)}</p>
-        <h2 className="headline">were selected.</h2>
+        <h2 className="headline">were selected</h2>
       </div>
     ) },
     { key: "not", render: () => (
       <div className="finale-copy">
         <p className="stat alarm">{fmt(NOT)}</p>
-        <h2 className="headline">were not.</h2>
-        <p className="label">Registrations, not people. Before FY2025 one person could be entered by several employers.</p>
+        <h2 className="headline">were not</h2>
+        <p className="label plate">Registrations, not people. Before FY2025 1 person could be entered by several employers</p>
       </div>
     ) },
     { key: "three", render: () => (
       <div className="finale-copy">
-        <h2 className="headline">Three graduates. <em>One stayed.</em></h2>
+        <h2 className="headline">3 graduates<br /><span className="soft">1 stayed</span></h2>
       </div>
     ) },
-    { key: "asks", render: () => (
+    { key: "asks", render: (active) => active && (
       <div className="finale-copy">
         <span className="date">What would change this</span>
         <ol className="asks">
-          <li><span>01</span>Give every graduate the same time to find work, STEM or not.</li>
-          <li><span>02</span>Let a laid-off worker keep looking for longer than 60 days.</li>
-          <li><span>03</span>Stop leaving a U.S.-trained graduate's future to a random draw.</li>
+          <li><span>01</span>Give every graduate the same time to find work, STEM or not</li>
+          <li><span>02</span>Let a laid-off worker keep looking for longer than 60 days</li>
+          <li><span>03</span>Stop leaving a U.S.-trained graduate's future to a random draw</li>
         </ol>
       </div>
     ) },
     { key: "close", render: () => (
       <div className="finale-copy">
-        <h2 className="headline">Aaryan, Santino and Marco are composites.<br /><em>The numbers are not.</em></h2>
+        <h2 className="headline">Aaryan, Santino and Marco are part of a much bigger story</h2>
+        <p className="line dim">They are composites. The numbers are not. Send this to someone who writes the rules</p>
+        <Share />
         <div className="end-actions">
-          <button type="button" className="btn solid" onClick={onSources}>Sources & data</button>
+          <button type="button" className="btn" onClick={onSources}>Sources & data</button>
           <button type="button" className="btn" onClick={onHome}>Passports</button>
         </div>
         <p className="src"><a href={USCIS_REGISTRATION}>USCIS, H-1B Electronic Registration Process</a></p>

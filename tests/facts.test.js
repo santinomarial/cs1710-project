@@ -36,3 +36,11 @@ test("employer size table conserves the binned USCIS population", () => {
   const named = sizes.filter((r) => r.named_employers);
   assert.equal(named.reduce((s, r) => s + +r.employer_count, 0), +bins.find((b) => b.bin_label === "501+").employer_count);
 });
+
+test("wage-level salaries interpolate the BLS percentiles and the odds range spans the table", async () => {
+  const { levelSalaries, politicalScientists: p, oddsRange } = await import("../src/app/facts.js");
+  assert.deepEqual(levelSalaries, [98000, 124000, 142000, 164000]);
+  assert.ok(p.p10 < levelSalaries[0] && levelSalaries[0] < p.p25 && levelSalaries[1] < p.p50 && levelSalaries[3] < p.p75);
+  assert.equal(Math.round(oddsRange.min), 25);
+  assert.equal(Math.round(oddsRange.max), 46);
+});

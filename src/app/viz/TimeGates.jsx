@@ -31,7 +31,7 @@ export default function TimeGates({ active }) {
   }, [active]);
 
   const tracks = [
-    { y: 130, end: MONTHS, name: "STEM degree", note: "12 + 24 months · 3 draws", color: "#c8ff35" },
+    { y: 130, end: MONTHS, name: "STEM degree", note: "12 + 24 months · 3 draws", color: "#4f9bff" },
     { y: 250, end: rules.optMonths, name: "Marco", note: "12 months · 1 draw", color: "#ff4b2b" },
   ];
   return (

@@ -33,6 +33,7 @@ export default function Chamber({ active, storyYear, outcome, who, autoplay = fa
   const [fy, setFy] = useState(storyYear);
   const [phase, setPhase] = useState("idle");
   const [charge, setCharge] = useState(0);
+  const [tried, setTried] = useState(false);
   const sim = useMemo(() => build(fy, outcome, fy === storyYear), [fy, outcome, storyYear]);
   const clock = useRef({ start: 0, done: 0, spin: 0 });
   const isStory = fy === storyYear;
@@ -65,9 +66,9 @@ export default function Chamber({ active, storyYear, outcome, who, autoplay = fa
     }
     const speed = 1 + 7 * p * p;
     c.spin += (dt / 1000) * speed;
-    const cx = w / 2;
+    const cx = w * 0.58;
     const cy = h * 0.6;
-    const R = Math.min(w * 0.44, h * 0.95);
+    const R = Math.min(w * 0.36, h * 0.95);
     const tilt = 0.36;
     const haloY = cy - Math.min(h * 0.36, R * 0.55);
     const haloR = R * 0.42;
@@ -139,19 +140,22 @@ export default function Chamber({ active, storyYear, outcome, who, autoplay = fa
   }, active, [sim, phase, isStory]);
 
   const odds = (sim.d.selected / sim.d.registrations) * 100;
+  const maxOdds = Math.max(...lottery.map((d) => d.selected / d.registrations));
   return (
     <div className="viz-stage chamber">
       <canvas ref={ref} aria-hidden="true" />
       <div className="chamber-stats">
-        <span className="label">Cap season <b>FY{fy}</b></span>
+        <div className="odds" aria-live="polite">
+          <span className="label">Chance of being selected · <b>FY{fy}</b></span>
+          <span className="stat-sm">{odds.toFixed(1)}%</span>
+        </div>
         <span className="label">Registrations <b>{fmt(sim.d.registrations)}</b></span>
         <span className="label">Selected <b>{fmt(sim.d.selected)}</b></span>
-        <span className="label">Odds <b>{odds.toFixed(1)}%</b></span>
         <span className="label">1 particle = {PER} registrations</span>
       </div>
       {phase === "done" && isStory && (
         <p className={`verdict ${outcome === "win" ? "sig" : "alarm"}`} role="status">
-          {outcome === "win" ? "Selected." : "Not selected."}
+          {outcome === "win" ? "Selected" : "Not selected"}
         </p>
       )}
       <div className="chamber-ui">
@@ -160,10 +164,21 @@ export default function Chamber({ active, storyYear, outcome, who, autoplay = fa
           <span>{phase === "idle" ? "Run the draw" : phase === "charge" ? "Drawing" : "Run again"}</span>
         </button>
         {explore && (
-          <div className="years" role="group" aria-label="Cap season">
-            {lottery.map((d) => (
-              <button key={d.fy} type="button" aria-pressed={d.fy === fy} onClick={() => setFy(d.fy)}>FY{String(d.fy).slice(2)}</button>
-            ))}
+          <div className="years-wrap">
+            <span className="try">{tried ? "The odds change every year" : "Change the year to see the odds swing"}</span>
+            <div className={`years ${tried || phase !== "done" ? "" : "pulse"}`} role="group" aria-label="Cap season">
+              {lottery.map((d) => {
+                const o = d.selected / d.registrations;
+                return (
+                  <button key={d.fy} type="button" aria-pressed={d.fy === fy} onClick={() => { setTried(true); setFy(d.fy); }}
+                    aria-label={`FY${d.fy}: ${(o * 100).toFixed(1)} percent selected`}>
+                    <i style={{ "--h": `${(o / maxOdds) * 100}%` }} />
+                    <span style={{ position: "relative" }}>FY{String(d.fy).slice(2)}</span>
+                    <small>{Math.round(o * 100)}%</small>
+                  </button>
+                );
+              })}
+            </div>
           </div>
         )}
       </div>

@@ -8,7 +8,7 @@ const SOURCES = [
   ]],
   ["Wages", [
     ["U.S. Department of Labor, LCA disclosure data FY2025 (Q1–Q4)", "594,821 unique cases; certified, full-time, annual-salary H-1B filings; occupations with 1,000+ filings.", "https://www.dol.gov/agencies/eta/foreign-labor/performance"],
-    ["BLS, Occupational Employment and Wage Statistics, May 2025", "National median annual wage for each occupation, all U.S. workers.", "https://www.bls.gov/oes/tables.htm"],
+    ["BLS, Occupational Employment and Wage Statistics, May 2025", "National median annual wage for each occupation, all U.S. workers. Wage-level salaries for Marco's field are approximated by interpolating the 17th, 34th, 50th and 67th percentiles for political scientists (19-3094).", "https://www.bls.gov/oes/tables.htm"],
   ]],
   ["Employers", [
     ["USCIS, H-1B Employer Data Hub, FY2025", "29,350 named employer groups with an initial approval; 114,798 initial approvals; change-of-employer approvals.", "https://www.uscis.gov/tools/reports-and-studies/h-1b-employer-data-hub"],
@@ -16,6 +16,9 @@ const SOURCES = [
   ["Students", [
     ["IIE Open Doors 2026, places of origin", "International students in the U.S., 2025/26.", OPEN_DOORS_ORIGIN],
     ["IIE Open Doors 2026, detailed academic level", "OPT and STEM OPT participants, 2025/26.", OPEN_DOORS_LEVEL],
+  ]],
+  ["Maps", [
+    ["Natural Earth, via the world-atlas package (1:110m countries)", "Country outlines for Santino's globe. Public domain.", "https://www.naturalearthdata.com/"],
   ]],
   ["Rules", [
     ["DHS Study in the States: OPT", "12 months of work authorization; 90 days of allowed unemployment.", rules.sources.opt],

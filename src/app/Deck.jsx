@@ -9,11 +9,12 @@ export function Meter({ meter }) {
     <div className={`meter tone-${meter.tone ?? "calm"}`} role="status" aria-live="polite">
       <div className="meter-row">
         <span className="label">{meter.label}</span>
-        <span className="meter-value">{meter.value}</span>
+        <span className="meter-value" key={meter.value}>{meter.value}</span>
       </div>
       <div className="meter-bar" aria-hidden="true">
         {Array.from({ length: SEGMENTS }, (_, i) => <i key={i} className={i < on ? "on" : ""} />)}
       </div>
+      {meter.hint && <p className="meter-hint">{meter.hint}</p>}
     </div>
   );
 }

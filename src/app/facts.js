@@ -62,3 +62,27 @@ export const weighted = {
     { level: "IV", label: "Fully competent", entries: 4 },
   ],
 };
+
+// Approximate wage-level salaries for Marco's field. DOL sets levels I–IV near the 17th, 34th, 50th
+// and 67th percentiles of the OEWS wage distribution; we interpolate those from BLS national
+// percentiles (OEWS May 2025, 19-3094 Political Scientists). Real levels vary by metro area.
+export const politicalScientists = { soc: "19-3094", p10: 83350, p25: 114030, p50: 142080, p75: 174180 };
+const interpolate = (q, lo, hi, a, b) => a + ((q - lo) / (hi - lo)) * (b - a);
+const ps = politicalScientists;
+export const levelSalaries = [
+  interpolate(17, 10, 25, ps.p10, ps.p25),
+  interpolate(34, 25, 50, ps.p25, ps.p50),
+  ps.p50,
+  interpolate(67, 50, 75, ps.p50, ps.p75),
+].map((v) => Math.round(v / 1000) * 1000);
+
+export const places = {
+  juba: { name: "Juba", lon: 31.5713, lat: 4.8594 },
+  lincoln: { name: "Lincoln", lon: -96.7026, lat: 40.8136 },
+  detroit: { name: "Detroit", lon: -83.0458, lat: 42.3314 },
+};
+
+export const oddsRange = (() => {
+  const odds = lottery.map((d) => (d.selected / d.registrations) * 100);
+  return { min: Math.min(...odds), max: Math.max(...odds) };
+})();
