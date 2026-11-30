@@ -127,6 +127,25 @@ def distribution(employers):
     return rows
 
 
+def sizes(employers):
+    """Exact frequency table of initial approvals per named employer group (the same population as
+    the bins): one row per distinct size, so every sponsor can be drawn without shipping 29k rows.
+    Names are kept only for the 501+ group, which the story labels."""
+    named = [g for g in employers if g['name_status'] == 'reported' and g['initial_approvals'] > 0]
+    counts = defaultdict(list)
+    for g in named:
+        counts[g['initial_approvals']].append(g)
+    rows = []
+    for size in sorted(counts, reverse=True):
+        members = sorted(counts[size], key=lambda g: g['employer_name'])
+        rows.append(dict(initial_approvals_per_employer=size, employer_count=len(members),
+                         initial_approvals=size * len(members),
+                         named_employers=' | '.join(g['employer_name'] for g in members) if size >= 501 else '',
+                         population='named employer groups with positive initial approvals',
+                         identity_method=METHOD, **PROVENANCE))
+    return rows
+
+
 def comparison(industries, nfap):
     # Explicit label bridge, no invented industry codes for the NFAP source itself.
     reported = {r['industry']: r for r in nfap}
@@ -153,6 +172,15 @@ def build(raw, nfap):
     records = read_records(raw / FILE)
     employers, industries = aggregate(records)
     bins = distribution(employers)
+    sized = sizes(employers)
+    require(sum(r['employer_count'] for r in sized) == bins[0]['population_employers'] and
+            sum(r['initial_approvals'] for r in sized) == bins[0]['population_initial_approvals'],
+            'Size table does not conserve the binned population')
+    for b in bins:
+        inside = [r for r in sized if r['initial_approvals_per_employer'] >= b['lower_bound'] and
+                  (b['upper_bound'] is None or r['initial_approvals_per_employer'] <= b['upper_bound'])]
+        require(sum(r['employer_count'] for r in inside) == b['employer_count'] and
+                sum(r['initial_approvals'] for r in inside) == b['initial_approvals'], 'Size table disagrees with bins')
     compared = comparison(industries, nfap)
     totals = {key: sum(r[key] for r in records) for key in COUNTS + TOTALS}
     require(totals['new_employment_approvals'] == 113458 and totals['new_concurrent_approvals'] == 1346,
@@ -188,6 +216,6 @@ def build(raw, nfap):
                                             positive_name_tax_groups=len(named_positive)),
                   difference_status='unresolved: no NFAP row-level snapshot or identity crosswalk supplied; no adjustment applied')
     datasets = {PREFIX + name + '.csv': rows for name, rows in [
-        ('records', records), ('employers', employers), ('distribution', bins),
+        ('records', records), ('employers', employers), ('distribution', bins), ('employer_sizes', sized),
         ('industries', industries), ('industry_comparison', compared)]}
     return datasets, report

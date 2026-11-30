@@ -231,6 +231,21 @@
         "source_type"
       ]
     },
+    "uscis_fy2025_employer_sizes.csv": {
+      "rows": 177,
+      "columns": [
+        "initial_approvals_per_employer",
+        "employer_count",
+        "initial_approvals",
+        "named_employers",
+        "population",
+        "identity_method",
+        "fiscal_year",
+        "source_file",
+        "source_url",
+        "source_type"
+      ]
+    },
     "uscis_fy2025_industries.csv": {
       "rows": 21,
       "columns": [
