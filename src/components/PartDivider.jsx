@@ -5,7 +5,7 @@ const reduced = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").ma
 
 // A full-screen page between the story's parts: one number, one sentence.
 // The number counts up and the sentence fades in the first time the page is reached.
-export default function PartDivider({ part, title, figure, next, children }) {
+export default function PartDivider({ part, title, figure, next, photo, children }) {
   const ref = useRef(null);
   const target = figure == null ? null : String(figure);
   const value = target ? Number(target.replace(/[^0-9.]/g, "")) : 0;
@@ -36,12 +36,14 @@ export default function PartDivider({ part, title, figure, next, children }) {
     return () => { observer.disconnect(); cancelAnimationFrame(frame); };
   }, []);
 
-  return <div ref={ref} className={`part-divider ${arrived ? "arrived" : ""} ${target ? "" : "no-figure"}`} role="presentation">
+  return <div ref={ref} className={`part-divider ${arrived ? "arrived" : ""} ${target ? "" : "no-figure"} ${photo ? "has-photo" : ""}`} role="presentation">
+    {photo && <><img className="part-photo" src={photo.src} alt="" loading="lazy" decoding="async" style={{ objectPosition: photo.position ?? "50% 50%" }}/><div className="part-shade"/></>}
     <div className="part-inner">
       <p className="part-kicker"><span>Part {part}</span>{title}</p>
       {target && <strong className="part-figure" aria-label={target}>{shown}</strong>}
       <p className="part-text">{children}</p>
     </div>
+    {photo && <p className="part-credit">{photo.credit}</p>}
     {next && <p className="part-next" aria-hidden="true"><span>↓</span>{next}</p>}
   </div>;
 }

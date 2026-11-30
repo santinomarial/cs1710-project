@@ -2,6 +2,10 @@ import { useEffect, useLayoutEffect } from "react";
 import StudentAtlas from "./atlas/StudentAtlas";
 import campusPhoto from "./assets/photos/asu-old-main.jpg";
 import fordPhoto from "./assets/photos/ford-rouge-plant.jpg";
+import flagsPhoto from "./assets/photos/part1-flags.jpg";
+import labPhoto from "./assets/photos/part2-lab-bench.jpg";
+import archivePhoto from "./assets/photos/part3-archive-files.jpg";
+import capitolPhoto from "./assets/photos/part4-capitol-dusk.jpg";
 import EmployerStory from "./components/EmployerStory";
 import ChapterNav from "./components/ChapterNav";
 import OptChart from "./components/OptChart";
@@ -32,6 +36,13 @@ import {
 
 const arizonaState = overlap.find(row => row.employer_name === "Arizona State University");
 const ford = employers.find(row => row.employer_key === "FORD MOTOR COMPANY");
+const credit = (what, file, author, license, licenseUrl, cropped = false) => <>{what} · <a href={`https://commons.wikimedia.org/wiki/File:${file}`}>{author}</a> · <a href={licenseUrl}>{license}</a>{cropped ? " · Cropped" : ""}</>;
+const partPhotos = {
+  1: { src: flagsPhoto, position: "50% 20%", credit: credit("Students’ home-country flags, University of Rochester, 2011", "Flags_of_students_home_countries_at_the_University_of_Rochester.jpg", "Tomwsulcer", "CC0", "https://creativecommons.org/publicdomain/zero/1.0/") },
+  2: { src: labPhoto, position: "60% 40%", credit: credit("Laboratory bench, University of Cologne, 2002", "Lab_bench.jpg", "Magnus Manske", "CC BY 1.0", "https://creativecommons.org/licenses/by/1.0/") },
+  3: { src: archivePhoto, credit: credit("Record stacks, The National Archives (UK)", "A_corridor_of_files_at_The_National_Archives.jpg", "The National Archives", "CC BY 3.0", "https://creativecommons.org/licenses/by/3.0/", true) },
+  4: { src: capitolPhoto, position: "50% 60%", credit: credit("U.S. Capitol at dusk, 2013", "Capitol_at_Dusk_2.jpg", "Martin Falbisoner", "CC BY-SA 3.0", "https://creativecommons.org/licenses/by-sa/3.0/") },
+};
 
 function Chapter({ children, light = false }) {
   return (
@@ -145,7 +156,7 @@ export default function App() {
       <main id="main" tabIndex={-1}>
         <section id="opening" tabIndex={-1} aria-label="Introduction"><ReportCover /></section>
 
-        <PartDivider part="1" title="The students" figure={number(opt.at(-1).total_international_students)} next="Where they study">
+        <PartDivider part="1" title="The students" figure={number(opt.at(-1).total_international_students)} next="Where they study" photo={partPhotos[1]}>
           International students in the U.S. in {opt.at(-1).academic_year}, the most Open Doors has recorded. Before asking who sponsors them, start with <b>where they study</b>, <b>what they study</b> and <b>how many stay on to work</b>.
         </PartDivider>
 
@@ -178,7 +189,7 @@ export default function App() {
           </div>
         </section>
 
-        <PartDivider part="2" title="The sponsors" figure={number(distribution.employers_with_initial_approval)} next="How big they are">
+        <PartDivider part="2" title="The sponsors" figure={number(distribution.employers_with_initial_approval)} next="How big they are" photo={partPhotos[2]}>
           Named employer groups received at least one initial H-1B approval in FY2025. The next three chapters ask <b>how big they are</b>, <b>what they do</b> and <b>where they are</b>.
         </PartDivider>
 
@@ -223,7 +234,7 @@ export default function App() {
           </div>
         </section>
 
-        <PartDivider part="3" title="The same names, two records" figure={overlap.length} next="Who ranks first?">
+        <PartDivider part="3" title="The same names, two records" figure={overlap.length} next="Who ranks first?" photo={partPhotos[3]}>
           Employers whose names we could match between ICE’s OPT list and USCIS’s H-1B records. Matching names is not tracing people: the two sources count <b>different events in different periods</b>.
         </PartDivider>
 
@@ -240,7 +251,7 @@ export default function App() {
           </div>
         </section>
 
-        <PartDivider part="4" title="What it means" next="What the evidence showed">
+        <PartDivider part="4" title="What it means" next="What the evidence showed" photo={partPhotos[4]}>
           Five views, one pattern: the reach of OPT and the H-1B program extends <b>well beyond the companies that dominate the debate</b>.
         </PartDivider>
 
