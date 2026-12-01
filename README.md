@@ -13,15 +13,25 @@ npm run dev
 
 Open the address Vite prints, usually [the local homepage](http://127.0.0.1:5173/cs1710-project/). Keep the terminal open while using the site. Press Ctrl+C to stop the server.
 
+## Libraries and tools
+
+| Package | How the project uses it |
+| --- | --- |
+| `react`, `react-dom` | React renders the passports, story pages and charts. React DOM mounts the app in [src/main.jsx](src/main.jsx). |
+| `d3` | Parses CSV data, scales the marks in the [wage chart](src/app/viz/Corona.jsx), packs circles in the [employer chart](src/app/viz/Galaxy.jsx) and projects the globe. |
+| `world-atlas`, `topojson-client` | The first supplies country boundaries as TopoJSON. The second converts them to geographic features for [Santino’s globe](src/app/viz/Globe.jsx). |
+| `@fontsource/instrument-serif`, `@fontsource/jetbrains-mono` | Supply the two typefaces imported in [src/main.jsx](src/main.jsx) and bundled with the site. |
+| `vite`, `@vitejs/plugin-react` | Vite serves the local site and produces the GitHub Pages build. Its React plugin enables Fast Refresh when editing components. [Build configuration](vite.config.js) |
+| `openpyxl` | Reads Excel workbooks for the [data pipeline](scripts/pipeline.py) and [wage calculations](scripts/wages.py). |
+| `pdfplumber` | Extracts employer and petition tables from the NFAP and ICE reports. [NFAP extraction](scripts/pipeline.py) · [ICE extraction](scripts/ice.py) |
+
+Exact versions are pinned in [package.json](package.json) for JavaScript and [requirements.txt](requirements.txt) for Python.
+
 ## How the site fits together
 
-| Part | Implementation |
-| --- | --- |
-| Entry point | `index.html` loads `src/main.jsx`. React DOM mounts the React app there. The same file imports the site stylesheet and the Instrument Serif and JetBrains Mono fonts from Fontsource. |
-| Passports and routes | In `src/app/`, `people.js` defines the graduates. `Passport.jsx` renders each passport using `Portrait.jsx`. Selecting one changes the URL hash, which `App.jsx` uses to open the graduate’s story. |
-| Story pages | `stories.jsx` orders the text, illustrated scenes from `scenes.jsx`, and charts for each graduate. `Deck.jsx` displays one page at a time and handles wheel, swipe and keyboard navigation. |
-| Visualisations | In `src/app/viz/`, `Corona.jsx` uses D3 to scale the wage chart and `Galaxy.jsx` uses D3 to pack employer circles. `Globe.jsx` converts country boundaries from `world-atlas` with `topojson-client` and projects them with D3. These views share the drawing and resizing code in `canvas.js`. |
-| Figures and downloads | `src/app/data.js` reads wage and employer tables from `data/processed/` with D3 and `src/wages.js`. `facts.js` supplies cited lottery figures and visa rules. `Sources.jsx` lists the references and links to all 21 processed CSVs. |
+- **Passports and navigation.** [App.jsx](src/app/App.jsx) uses the URL hash to select a graduate, the final chapter or the sources page. Each [passport](src/app/Passport.jsx) displays a profile from [people.js](src/app/people.js).
+- **Story pages.** [stories.jsx](src/app/stories.jsx) orders each graduate’s text, [illustrated scenes](src/app/scenes.jsx) and [visualisations](src/app/viz/). [Deck.jsx](src/app/Deck.jsx) displays one page at a time and handles wheel, swipe and keyboard navigation.
+- **Figures and downloads.** [data.js](src/app/data.js) loads the processed wage and employer tables. [facts.js](src/app/facts.js) supplies cited lottery figures and visa rules. [Sources.jsx](src/app/Sources.jsx) presents the references and links to all 21 processed CSVs.
 
 ## Build and test
 
@@ -36,4 +46,4 @@ python -m pip install -r requirements.txt
 npm test
 ```
 
-To regenerate the tables, run `npm run data:clean` in the same environment. This calls `scripts/pipeline.py`, which uses openpyxl to read Excel workbooks and pdfplumber to extract tables from PDFs. The data guide lists the source files and explains how to reproduce the wage figures. [Data guide](data/README.md)
+To regenerate the tables, run `npm run data:clean` in the same environment. The data guide lists the source files and explains how to reproduce the wage figures. [Data guide](data/README.md)
