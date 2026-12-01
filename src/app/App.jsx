@@ -105,13 +105,15 @@ export default function App() {
       <div className="home-main">
         <div className="home-title">
           <h1 className="title-anim" aria-label="American Dream? Pending">
-            <span className="t-q" aria-hidden="true"><span className="q-text">American Dream?</span><span className="slash" /></span>
-            <span className="t-p" aria-hidden="true">… pending</span>
+            <span className="t-q" aria-hidden="true"><span className="slash-flash" /><span className="q-text">American Dream?</span><span className="slash" /></span>
+            <span className="t-p" aria-hidden="true">
+              <span className="dot">.</span><span className="dot">.</span><span className="dot">.</span>{" "}
+              {[..."pending"].map((ch, i) => <span key={i} className="pl" style={{ "--i": i }}>{ch}</span>)}
+            </span>
           </h1>
           <p>
-            Follow 3 international students who want to contribute to American society, pay taxes and make
-            something of themselves, in the country they were told is the land of opportunity. Aaryan, Santino
-            and Marco are composites. Their stories follow real visa rules and draw on public records.
+            Follow 3 international students who want to contribute in the country they were told is the land of
+            opportunity. Their stories follow real visa rules and draw on public records.
           </p>
           <div className="home-cue-top">
             <span className="try">{allDone ? "All 3 viewed · see the final record below" : viewed.length ? `Now open ${nextUp.name}'s passport` : "Click a passport to begin"}</span>
