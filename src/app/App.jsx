@@ -8,6 +8,7 @@ import { storyPages, VizPage } from "./stories";
 import { lotteryTotals, weighted, USCIS_REGISTRATION } from "./facts";
 import { fmt } from "./canvas";
 import Sources from "./Sources";
+import Restart from "./Restart";
 
 const STORE = "adp-viewed";
 const readViewed = () => {
@@ -26,6 +27,7 @@ export default function App() {
   const [viewed, setViewed] = useState(readViewed);
   const [scanning, setScanning] = useState(null);
   const [instant, setInstant] = useState(introSeen);
+  const [run, setRun] = useState(0);
 
   useEffect(() => {
     const on = () => setRoute(routeFromHash());
@@ -38,6 +40,20 @@ export default function App() {
     try { sessionStorage.setItem("adp-intro", "1"); } catch { /* storage unavailable */ }
     window.location.hash = to === "home" ? "/" : `/${to}`;
     setRoute(to);
+  }, []);
+
+  // Start over: forget opened passports and replay the opening animation.
+  const restart = useCallback(() => {
+    try {
+      localStorage.removeItem(STORE);
+      sessionStorage.removeItem("adp-intro");
+    } catch { /* storage unavailable */ }
+    setViewed([]);
+    setScanning(null);
+    setInstant(false);
+    setRun((r) => r + 1);
+    window.location.hash = "/";
+    setRoute("home");
   }, []);
 
   const markViewed = useCallback((id) => {
@@ -70,18 +86,21 @@ export default function App() {
       next: () => navigate(next ? "home" : "finale"),
       home: () => navigate("home"),
     };
-    return <Story key={person.id} person={person} nav={nav} onExit={() => navigate("home")} />;
+    return <Story key={person.id} person={person} nav={nav} onExit={() => navigate("home")} onRestart={restart} />;
   }
-  if (route === "finale") return <Finale onHome={() => navigate("home")} onSources={() => navigate("sources")} />;
-  if (route === "sources") return <Sources onBack={() => navigate(viewed.length === 3 ? "finale" : "home")} />;
+  if (route === "finale") return <Finale onHome={() => navigate("home")} onSources={() => navigate("sources")} onRestart={restart} />;
+  if (route === "sources") return <Sources onBack={() => navigate(viewed.length === 3 ? "finale" : "home")} onRestart={restart} />;
 
   const nextUp = people.find((p) => !viewed.includes(p.id));
   const allDone = viewed.length === people.length;
   return (
-    <main className={`home ${instant ? "instant" : ""}`}>
+    <main key={run} className={`home ${instant ? "instant" : ""}`}>
       <header className="home-top">
         <span className="label">CS1710 · 2026</span>
-        <span className="label"><b>{viewed.length}</b> of 3 passports viewed</span>
+        <span className="hud-right">
+          <span className="label"><b>{viewed.length}</b> of 3 passports viewed</span>
+          <Restart onRestart={restart} />
+        </span>
       </header>
       <div className="home-main">
         <div className="home-title">
@@ -122,7 +141,7 @@ export default function App() {
   );
 }
 
-function Story({ person, nav, onExit }) {
+function Story({ person, nav, onExit, onRestart }) {
   const pages = useMemo(() => storyPages(person, nav), [person, nav]);
   return (
     <Deck
@@ -133,7 +152,10 @@ function Story({ person, nav, onExit }) {
         <div className="hud-top">
           <button type="button" className="hud-exit label" onClick={onExit}>← Passports</button>
           <span className="hud-route label"><b>{person.name}</b> · {person.born}, {person.country}</span>
-          <span className="label"><b>{String(i + 1).padStart(2, "0")}</b> / {String(n).padStart(2, "0")}</span>
+          <span className="hud-right">
+            <span className="label"><b>{String(i + 1).padStart(2, "0")}</b> / {String(n).padStart(2, "0")}</span>
+            <Restart onRestart={onRestart} />
+          </span>
         </div>
       )}
     />
@@ -169,7 +191,7 @@ function Share() {
 }
 
 const NOT = lotteryTotals.registrations - lotteryTotals.selected;
-function Finale({ onHome, onSources }) {
+function Finale({ onHome, onSources, onRestart }) {
   const pages = [
     { key: "seasons", render: () => (
       <div className="finale-copy">
@@ -236,7 +258,10 @@ function Finale({ onHome, onSources }) {
         <div className="hud-top">
           <button type="button" className="hud-exit label" onClick={onHome}>← Passports</button>
           <span className="hud-route label"><b>The final record</b></span>
-          <span className="label"><b>{String(i + 1).padStart(2, "0")}</b> / {String(n).padStart(2, "0")}</span>
+          <span className="hud-right">
+            <span className="label"><b>{String(i + 1).padStart(2, "0")}</b> / {String(n).padStart(2, "0")}</span>
+            <Restart onRestart={onRestart} />
+          </span>
         </div>
       )}
     />

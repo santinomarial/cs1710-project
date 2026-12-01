@@ -449,3 +449,11 @@ em, i { font-style: normal; }
   .viz-page:has(> :is(.chamber, .galaxy)) .viz-foot { display: none; }
   .galaxy-readout .stat-sm { font-size: 34px; }
 }
+
+/* restart: quiet until hovered */
+.hud-right { display: inline-flex; align-items: center; gap: 18px; }
+.restart { display: inline-flex; align-items: center; gap: 6px; opacity: 0.5; padding: 6px 0; transition: opacity 0.2s, color 0.2s; }
+.restart span { font-size: 13px; letter-spacing: 0; transition: transform 0.4s var(--ease); }
+.restart:hover, .restart:focus-visible { opacity: 1; color: var(--sig); }
+.restart:hover span { transform: rotate(-200deg); }
+.sources-top { display: flex; justify-content: space-between; align-items: center; }

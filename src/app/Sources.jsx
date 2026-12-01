@@ -1,4 +1,5 @@
 import { downloads, sponsors, wageReport } from "./data";
+import Restart from "./Restart";
 import { fmt } from "./canvas";
 import { OPEN_DOORS_LEVEL, OPEN_DOORS_ORIGIN, USCIS_REGISTRATION, rules, weighted } from "./facts";
 
@@ -28,10 +29,13 @@ const SOURCES = [
   ]],
 ];
 
-export default function Sources({ onBack }) {
+export default function Sources({ onBack, onRestart }) {
   return (
     <main className="sources">
-      <button type="button" className="label" onClick={onBack}>← Back</button>
+      <div className="sources-top">
+        <button type="button" className="label" onClick={onBack}>← Back</button>
+        <Restart onRestart={onRestart} />
+      </div>
       <h1 className="headline" style={{ marginTop: 28 }}>Sources & method</h1>
       <section>
         <span className="label">The three graduates</span>
