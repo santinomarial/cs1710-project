@@ -78,7 +78,7 @@ export const levelSalaries = [
 
 export const places = {
   juba: { name: "Juba", lon: 31.5713, lat: 4.8594 },
-  lincoln: { name: "Lincoln", lon: -96.7026, lat: 40.8136 },
+  boston: { name: "Boston", lon: -71.0589, lat: 42.3601 },
   detroit: { name: "Detroit", lon: -83.0458, lat: 42.3314 },
 };
 

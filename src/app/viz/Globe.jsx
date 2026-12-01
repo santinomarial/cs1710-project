@@ -21,7 +21,7 @@ export default function Globe({ active }) {
   const drag = useRef(null);
   const raf = useRef(0);
   const from = [places.juba.lon, places.juba.lat];
-  const to = [places.lincoln.lon, places.lincoln.lat];
+  const to = [places.boston.lon, places.boston.lat];
   const km = Math.round((geoDistance(from, to) * EARTH_KM) / 10) * 10;
 
   useEffect(() => {
@@ -32,7 +32,7 @@ export default function Globe({ active }) {
       if (!t0) t0 = t;
       const p = Math.min(1, Math.max(0, (t - t0 - 700) / 4200));
       const e = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
-      const c = mid(e * 0.5); // end on the route midpoint, where Juba and Lincoln are both visible
+      const c = mid(e * 0.5); // end on the route midpoint, where Juba and Boston are both visible
       if (!drag.current) setRot([-c[0], -c[1] * 0.8]);
       setK(e);
       if (p < 1) raf.current = requestAnimationFrame(loop);
@@ -59,7 +59,7 @@ export default function Globe({ active }) {
     return visible ? projection([p.lon, p.lat]) : null;
   };
   const juba = point(places.juba);
-  const lincoln = point(places.lincoln);
+  const boston = point(places.boston);
 
   const onDown = (e) => { drag.current = { x: e.clientX, y: e.clientY, r: rot }; e.currentTarget.setPointerCapture(e.pointerId); };
   const onMove = (e) => {
@@ -72,7 +72,7 @@ export default function Globe({ active }) {
   return (
     <div className="viz-stage globe">
       <svg viewBox={`0 0 ${SIZE} ${SIZE}`} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}
-        role="img" aria-label={`Globe showing Santino's journey from Juba, South Sudan, to Lincoln, Nebraska: about ${fmt(km)} kilometres.`}>
+        role="img" aria-label={`Globe showing Santino's journey from Juba, South Sudan, to Boston, Massachusetts: about ${fmt(km)} kilometres.`}>
         <defs>
           <radialGradient id="atmo" cx="0.5" cy="0.5" r="0.5">
             <stop offset="0.86" stopColor="#4f9bff" stopOpacity="0" />
@@ -98,16 +98,16 @@ export default function Globe({ active }) {
             <text x="10" y="-10" fill="#ecebe6" style={{ font: "500 12px var(--mono)", letterSpacing: "0.14em" }}>JUBA</text>
           </g>
         )}
-        {lincoln && k > 0.95 && (
-          <g transform={`translate(${lincoln[0]},${lincoln[1]})`}>
+        {boston && k > 0.95 && (
+          <g transform={`translate(${boston[0]},${boston[1]})`}>
             <circle r="5" fill="#ecebe6" />
-            <text x="10" y="-10" fill="#ecebe6" style={{ font: "500 12px var(--mono)", letterSpacing: "0.14em" }}>LINCOLN, NE</text>
+            <text x="10" y="-10" fill="#ecebe6" style={{ font: "500 12px var(--mono)", letterSpacing: "0.14em" }}>BOSTON, MA</text>
           </g>
         )}
       </svg>
       <div className="globe-cap">
         <span className="stat-sm">{fmt(km * Math.min(1, k * 1.02))} km</span>
-        <span className="label">Juba → Lincoln, as the crow flies · <b>drag to spin</b></span>
+        <span className="label">Juba → Boston, as the crow flies · <b>drag to spin</b></span>
       </div>
     </div>
   );
