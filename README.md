@@ -1,35 +1,33 @@
 # American Dream, Pending
 
-Aaryan, Santino, and Marco all studied in Boston. Open their passports to follow three composite graduates through the U.S. work visa system. Each story pairs an illustrative decision or outcome with public data. The final chapter puts the three stories alongside six years of H-1B lottery registrations. [Published website](https://santinomarial.github.io/cs1710-project/)
+Follow Aaryan, Santino and Marco, three composite graduates who studied in Boston, through the US work visa system. Each passport opens a different story. The final chapter places their outcomes alongside six years of H-1B lottery registrations. [Open the website](https://santinomarial.github.io/cs1710-project/)
 
-## Run the website
+## Run locally
 
-Use Node.js 22.12 or later. From the folder containing `package.json`, run
+Use Node.js 22.12 or later and npm. The repository includes the processed data. From the folder containing `package.json`, run
 
 ```sh
 npm ci
 npm run dev
 ```
 
-Open the URL printed by Vite, including `/cs1710-project/`. The processed data and fonts are bundled with the app. To build and verify the production site, run
+Open the address Vite prints, usually [the local homepage](http://127.0.0.1:5173/cs1710-project/). Keep the terminal open while using the site. Press Ctrl+C to stop the server.
 
-```sh
-npm run build
-npm run test:deployment
-npm run preview
-```
+## How the site fits together
 
-## Find the implementation
+| Part | Implementation |
+| --- | --- |
+| Entry point | `index.html` loads `src/main.jsx`. React DOM mounts the React app there. The same file imports the site stylesheet and the Instrument Serif and JetBrains Mono fonts from Fontsource. |
+| Passports and routes | In `src/app/`, `people.js` defines the graduates. `Passport.jsx` renders each passport using `Portrait.jsx`. Selecting one changes the URL hash, which `App.jsx` uses to open the graduate’s story. |
+| Story pages | `stories.jsx` orders the text, illustrated scenes from `scenes.jsx`, and charts for each graduate. `Deck.jsx` displays one page at a time and handles wheel, swipe and keyboard navigation. |
+| Visualisations | In `src/app/viz/`, `Corona.jsx` uses D3 to scale the wage chart and `Galaxy.jsx` uses D3 to pack employer circles. `Globe.jsx` converts country boundaries from `world-atlas` with `topojson-client` and projects them with D3. These views share the drawing and resizing code in `canvas.js`. |
+| Figures and downloads | `src/app/data.js` reads wage and employer tables from `data/processed/` with D3 and `src/wages.js`. `facts.js` supplies cited lottery figures and visa rules. `Sources.jsx` lists the references and links to all 21 processed CSVs. |
 
-- `src/app/App.jsx` handles the passport selection, story routes, and final chapter.
-- `src/app/people.js` and `src/app/stories.jsx` define the graduates and their story pages.
-- `src/app/Deck.jsx` handles swipes, wheel gestures, and keyboard navigation.
-- `src/app/viz/` contains the interactive visualizations. `src/app/facts.js` records sources for figures used in the stories.
-- `src/app/Sources.jsx` presents the methods, source links, and 21 downloadable CSVs. The data guide explains how to reproduce the tables. [Data guide](data/README.md)
+## Build and test
 
-## Run the tests
+`npm run build` uses Vite and its React plugin to create the production site in `dist/`. Run `npm run test:deployment` to check asset paths and compare the 21 built CSVs with their originals. Run `npm run preview` to serve that build locally.
 
-The frontend tests run with `npm run test:charts`. For the full suite, install the Python dependencies in a virtual environment first.
+`npm run test:charts` runs the JavaScript tests for chart data and story figures. To include the Python data tests, use Python 3.12 and run the following from the project folder on macOS or Linux.
 
 ```sh
 python3 -m venv .venv
@@ -38,4 +36,4 @@ python -m pip install -r requirements.txt
 npm test
 ```
 
-The GitHub Pages workflow runs the tests, builds the site, checks the production assets, and publishes `dist/` on pushes to `main`.
+To regenerate the tables, run `npm run data:clean` in the same environment. This calls `scripts/pipeline.py`, which uses openpyxl to read Excel workbooks and pdfplumber to extract tables from PDFs. The data guide lists the source files and explains how to reproduce the wage figures. [Data guide](data/README.md)
