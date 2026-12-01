@@ -1,13 +1,13 @@
 import { useMemo, useState } from "react";
 import { scaleSqrt } from "d3";
-import { wages, wageReport } from "../data";
+import { aboveMedianCount, comparableWages, softwareDevelopers, wageReport } from "../data";
 import { signedPercent, usd } from "../../wages";
 
 const SIZE = 720;
 const C = SIZE / 2;
 const R0 = 150; // the ring: each job's national median, for all U.S. workers
 const K = 1.95; // px per percentage point
-const HOME = "15-1252";
+const HOME = softwareDevelopers.soc_code;
 const SHORT = {
   "Software Developers": "Software developers",
   "Computer Systems Analysts": "Systems analysts",
@@ -20,11 +20,11 @@ const short = (name) => SHORT[name] ?? (name.length > 26 ? `${name.slice(0, 24).
  * Renders its own two-column page: `head` (date + headline) and the legend on the left, ring on the right.
  */
 export default function Corona({ active, head, source, person = "Aaryan" }) {
-  const rows = useMemo(() => [...wages.filter((d) => d.difference_percent !== null)].sort((a, b) => b.difference_percent - a.difference_percent), []);
+  const rows = comparableWages;
   const [focus, setFocus] = useState(HOME);
   const width = useMemo(() => scaleSqrt().domain([0, Math.max(...rows.map((d) => d.dol_eligible_cases))]).range([1.4, 13]), [rows]);
   const current = rows.find((d) => d.soc_code === focus) ?? rows[0];
-  const above = rows.filter((d) => d.difference_percent > 0).length;
+  const above = aboveMedianCount;
   const n = rows.length;
   const labelled = new Set([rows[0].soc_code, rows[1].soc_code, rows[n - 1].soc_code, rows[n - 2].soc_code, HOME]);
 
@@ -33,21 +33,21 @@ export default function Corona({ active, head, source, person = "Aaryan" }) {
       <div className="stack" style={{ gap: 18 }}>
         {head}
         <div className="corona-legend">
-          <div><svg viewBox="0 0 38 18"><circle cx="19" cy="9" r="7" fill="none" stroke="#ecebe6" /></svg>Ring = what all U.S. workers earn in the same job</div>
+          <div><svg viewBox="0 0 38 18"><circle cx="19" cy="9" r="7" fill="none" stroke="#ecebe6" /></svg>Ring = U.S. median wage for each occupation</div>
           <div><svg viewBox="0 0 38 18"><line x1="4" y1="9" x2="34" y2="9" stroke="#4f9bff" strokeWidth="3" /></svg>Outward spike: H-1B offer pays more</div>
           <div><svg viewBox="0 0 38 18"><line x1="4" y1="9" x2="34" y2="9" stroke="#ff4b2b" strokeWidth="3" /></svg>Inward spike: H-1B offer pays less</div>
           <div><svg viewBox="0 0 38 18"><line x1="4" y1="5" x2="34" y2="5" stroke="#ecebe6" strokeWidth="1" /><line x1="4" y1="12" x2="34" y2="12" stroke="#ecebe6" strokeWidth="5" /></svg>Thicker = more H-1B filings</div>
         </div>
         <div className="corona-readout" aria-live="polite">
-          <span className="label">{current.soc_code === HOME ? <span className="sig">{person}'s job</span> : "Hover or tap a spike"}</span>
+          <span className="label">{current.soc_code === HOME ? <span className="sig">{person}'s occupation</span> : "Hover or tap a spike"}</span>
           <p className="name">{current.occupation}</p>
           <p className={`gap ${current.difference_percent >= 0 ? "sig" : "alarm"}`}>{signedPercent(current.difference_percent)}</p>
-          <span className="label">H-1B offer <b>{usd(current.dol_median_offered_annual)}</b> · U.S. median <b>{usd(current.bls_median_annual)}</b></span>
+          <span className="label">Median H-1B offer <b>{usd(current.dol_median_offered_annual)}</b> · U.S. median wage <b>{usd(current.bls_median_annual)}</b></span>
           <span className="label">{above} of {n} jobs pay H-1B workers more</span>
         </div>
       </div>
       <div className="viz-stage corona">
-        <svg viewBox={`0 0 ${SIZE} ${SIZE}`} role="img" aria-label={`${above} of ${n} occupations: median H-1B offers above the national median for the same job.`}>
+        <svg viewBox={`0 0 ${SIZE} ${SIZE}`} role="group" aria-label={`In ${above} of ${n} occupations, the median salary offered in FY2025 H-1B filings exceeded the U.S. median wage for that occupation. Each spike shows one occupation.`}>
           <defs>
             <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
               <feGaussianBlur stdDeviation="3.2" result="b" />
@@ -68,8 +68,8 @@ export default function Corona({ active, head, source, person = "Aaryan" }) {
             </g>
           ))}
           <circle cx={C} cy={C} r={R0} fill="none" stroke="rgba(236,235,230,0.9)" strokeWidth="1.2" />
-          <text x={C} y={C - 8} textAnchor="middle" fill="rgba(236,235,230,0.8)" style={{ font: "500 10px var(--mono)", letterSpacing: "0.18em" }}>RING = U.S. MEDIAN</text>
-          <text x={C} y={C + 10} textAnchor="middle" fill="rgba(236,235,230,0.5)" style={{ font: "500 9px var(--mono)", letterSpacing: "0.14em" }}>FOR THE SAME JOB</text>
+          <text x={C} y={C - 8} textAnchor="middle" fill="rgba(236,235,230,0.8)" style={{ font: "500 10px var(--mono)", letterSpacing: "0.18em" }}>RING = U.S. MEDIAN WAGE</text>
+          <text x={C} y={C + 10} textAnchor="middle" fill="rgba(236,235,230,0.5)" style={{ font: "500 9px var(--mono)", letterSpacing: "0.14em" }}>FOR EACH OCCUPATION</text>
           {rows.map((d, i) => {
             const a = (i / n) * Math.PI * 2 - Math.PI / 2;
             const r1 = R0 + d.difference_percent * K;
@@ -84,7 +84,7 @@ export default function Corona({ active, head, source, person = "Aaryan" }) {
                 key={d.soc_code}
                 tabIndex={0}
                 role="button"
-                aria-label={`${d.occupation}: ${signedPercent(d.difference_percent)}`}
+                aria-label={`${d.occupation}. Median H-1B offer ${usd(d.dol_median_offered_annual)}. U.S. median wage ${usd(d.bls_median_annual)}. Difference ${signedPercent(d.difference_percent)}.`}
                 onMouseEnter={() => setFocus(d.soc_code)}
                 onFocus={() => setFocus(d.soc_code)}
                 onClick={() => setFocus(d.soc_code)}

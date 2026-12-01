@@ -143,7 +143,9 @@ export default function Chamber({ active, storyYear, outcome, who, autoplay = fa
   const maxOdds = Math.max(...lottery.map((d) => d.selected / d.registrations));
   return (
     <div className="viz-stage chamber">
-      <canvas ref={ref} aria-hidden="true" />
+      <div className="canvas-frame">
+        <canvas ref={ref} aria-hidden="true" />
+      </div>
       <div className="chamber-stats">
         <div className="odds" aria-live="polite">
           <span className="label">Chance of being selected · <b>FY{fy}</b></span>

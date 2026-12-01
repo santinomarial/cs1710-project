@@ -46,8 +46,8 @@ The `data:download`, `data:clean`, and `test:data` npm scripts are shortcuts usi
 | Passports | Three passports with illustrated photos; opened ones turn greyscale and the next one is highlighted | — |
 | Aaryan | Job-application storm, wage corona (46 occupations around the U.S. median), two lottery draws, STEM extension | DOL LCA FY2025 vs BLS OEWS May 2025; USCIS registrations |
 | Santino | Student origins as a field of light (1 dot = 10 students), sponsor galaxy (all 29,350 FY2025 sponsors), lottery, 60-day grace-period dial | IIE Open Doors 2026; USCIS Employer Data Hub FY2025; 8 CFR 214.1(l)(2) |
-| Marco | STEM vs non-STEM time gates, lottery, weighted-selection beams, boarding pass | DHS rules; Open Doors STEM OPT; 90 FR 60864 |
-| Final record | Every registration FY2021–FY2026 at one density: 827,617 selected, 1,790,992 not; three policy asks | USCIS registration table |
+| Marco | STEM and non-STEM work authorization, March 2025 lottery draw, June 2025 boarding pass | DHS rules, Open Doors STEM OPT, USCIS registration table |
+| Final record | FY2021–FY2026 registration totals (827,617 selected and 1,790,992 unselected), the three graduates’ outcomes, the FY2027 wage-weighted draw and three policy proposals | USCIS registration table, 90 FR 60864 |
 | Sources | All sources with links and every processed CSV as a download | — |
 
 Navigation is page by page: one wheel gesture, swipe or arrow key moves one page; Escape returns to the passports. A status meter in the corner shows the time each character has left.

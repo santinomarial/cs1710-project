@@ -399,3 +399,53 @@ em, i { font-style: normal; }
 .intro.with-aside > .intro-photo, .intro.with-aside > .stack { align-self: center; }
 .intro-aside { align-self: stretch; }
 .intro-aside .viz-stage { height: 100%; }
+
+/* ---------- phone layouts (Santino's, adapted to the current markup) ---------- */
+.canvas-frame { position: absolute; inset: 0; }
+@media (max-width: 640px) {
+  .split:has(.flow) { grid-template-columns: minmax(0, 1fr); align-content: center; }
+  .flow-step { min-width: 0; flex: 1 1 40%; }
+  .viz-page:has(> :is(.chamber, .galaxy)) { grid-template-rows: auto minmax(0, 1fr) auto; gap: clamp(8px, 1.6dvh, 16px); }
+  .viz-page:has(> :is(.chamber, .galaxy)) .viz-head { gap: 12px; }
+  .viz-page :is(.chamber, .galaxy) { min-height: 0; display: grid; gap: 8px; }
+  .canvas-frame { position: relative; min-height: 0; grid-area: plot; }
+  .chamber {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto auto;
+    grid-template-areas: "stats stats" "plot plot" "run verdict" "years years";
+  }
+  .chamber .chamber-stats { position: static; grid-area: stats; }
+  .chamber .odds .stat-sm { font-size: clamp(40px, 12vw, 56px); }
+  .chamber .chamber-ui { display: contents; }
+  .chamber-ui .draw-btn { grid-area: run; min-width: 0; min-height: 44px; }
+  .chamber-ui .years-wrap { grid-area: years; justify-items: stretch; }
+  .chamber-ui .years { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .chamber-ui .years button { min-width: 0; }
+  .chamber .verdict { position: static; grid-area: verdict; align-self: center; text-align: left; font-size: clamp(22px, 7vw, 32px); }
+  .galaxy { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; grid-template-areas: "controls" "plot" "readout"; }
+  .galaxy-ui { position: static; grid-area: controls; justify-items: start; gap: 6px; }
+  .galaxy-readout { position: static; grid-area: readout; }
+  .side-viz .viz-stage.corona { min-height: 330px; }
+  .corona-src { position: static; text-align: left; margin-top: 8px; }
+}
+@media (max-width: 380px) and (max-height: 760px) {
+  .viz-page:has(> .galaxy) .headline { font-size: 29px; }
+  .viz-page:has(> .galaxy) .line { font-size: 17px; }
+  .galaxy { grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); grid-template-rows: auto minmax(0, 1fr); grid-template-areas: "controls controls" "plot readout"; }
+  .galaxy-readout { align-self: center; }
+}
+.corona-sub { font: 400 12.5px/1.6 var(--mono); color: var(--dim); max-width: 46ch; }
+@media (max-width: 640px) {
+  .page { padding-bottom: 104px; }
+  .headline { font-size: clamp(28px, 8.4vw, 34px); }
+  .viz-head .line { font-size: 15.5px; }
+  .meter { bottom: 10px; padding: 8px 10px; gap: 4px; right: 50px; }
+  .meter-value { font-size: 14px; }
+  .meter-bar { height: 8px; }
+  .meter-hint { font-size: 10px; }
+  .chamber .chamber-stats > .label, .years-wrap .try, .galaxy-ui > .label { display: none; }
+  .chamber .odds { margin-bottom: 0; }
+  .canvas-frame { min-height: 150px; }
+  .viz-page:has(> :is(.chamber, .galaxy)) .viz-foot { display: none; }
+  .galaxy-readout .stat-sm { font-size: 34px; }
+}

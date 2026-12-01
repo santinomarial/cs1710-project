@@ -8,10 +8,10 @@ import Globe from "./viz/Globe";
 import Origins from "./viz/Origins";
 import Dial from "./viz/Dial";
 import TimeGates from "./viz/TimeGates";
-import Weights from "./viz/Weights";
 import { AmazonLogo, ApplicationStorm, BoardingPass, EmailWindow, Inbox, MonthsClock, Pipeline, SponsorPrompt, StemToggle } from "./scenes";
-import { sponsors } from "./data";
-import { oddsRange, opt, origins, rules, weighted, USCIS_REGISTRATION, OPEN_DOORS_ORIGIN, OPEN_DOORS_LEVEL } from "./facts";
+import { aboveMedianCount, comparableWages, softwareDevelopers, sponsors } from "./data";
+import { signedPercent, usd } from "../wages";
+import { oddsRange, opt, origins, rules, USCIS_REGISTRATION, OPEN_DOORS_ORIGIN, OPEN_DOORS_LEVEL } from "./facts";
 import { fmt } from "./canvas";
 
 const months = (n) => `${n} ${n === 1 ? "month" : "months"}`;
@@ -32,7 +32,7 @@ function Intro({ person, n, line, aside }) {
   );
 }
 
-function VizPage({ date, title, sub, children, source }) {
+export function VizPage({ date, title, sub, children, source }) {
   return (
     <div className="viz-page">
       <div className="viz-head">
@@ -94,8 +94,8 @@ function EmailPage({ active, deck }) {
   );
 }
 
-const DOL = "U.S. Department of Labor, LCA disclosure data FY2025 (certified, full-time, annual-salary H-1B filings); BLS OEWS national medians, May 2025.";
-const HUB = "USCIS H-1B Employer Data Hub, FY2025: named employer groups with at least 1 initial approval. Approvals are not unique people. Amazon's 3 filing entities are drawn as 1 star.";
+const DOL = "U.S. Department of Labor, FY2025 certified H-1B filings for full-time jobs with a single annual salary offer. U.S. wage medians come from BLS, May 2025.";
+const HUB = "USCIS H-1B Employer Data Hub, FY2025. Groups share a reported employer name and tax ID suffix. Each approval counts a petition. Amazon's 3 filing entities are drawn as 1 star.";
 const LOT = <>USCIS, H-1B Electronic Registration Process: eligible and selected registrations, FY2021–FY2026. <a href={USCIS_REGISTRATION}>Source</a>.</>;
 
 const status = (hint, tone) => ({ label: "Status", value: "F-1 student", fraction: 1, tone, hint });
@@ -129,7 +129,13 @@ export function storyPages(person, nav) {
       </Statement>
     ) },
     { key: "wages", meter: optLeft("Aaryan", 9, "Employed at Amazon, but the OPT clock keeps running"), render: (active) => (
-      <Corona active={active} source={DOL} head={<div className="stack" style={{ gap: 10 }}><span className="date">Is Aaryan cheap labour?</span><h2 className="headline compact">Aaryan isn't cheaper than an American</h2></div>} />
+      <Corona active={active} source={DOL} head={(
+        <div className="stack" style={{ gap: 10 }}>
+          <span className="date">Is Aaryan cheap labour?</span>
+          <h2 className="headline compact">Aaryan isn't cheaper than an American</h2>
+          <p className="corona-sub">Software developers: {usd(softwareDevelopers.dol_median_offered_annual)} median H-1B offer, {usd(softwareDevelopers.bls_median_annual)} U.S. median wage ({signedPercent(softwareDevelopers.difference_percent)}). In {aboveMedianCount} of {comparableWages.length} occupations the median offer was higher.</p>
+        </div>
+      )} />
     ) },
     { key: "lottery-1", meter: optLeft("Aaryan", 3, "Aaryan needs a lottery win before this hits 0"), render: (active) => (
       <VizPage date="March 2024" title="An offer is not a visa" sub={`Amazon enters Aaryan in the H-1B lottery. Run the draw, then change the year. ${ODDS}`} source={LOT}>
@@ -161,7 +167,7 @@ export function storyPages(person, nav) {
       </VizPage>
     ) },
     { key: "doors", meter: search("Santino", 41), render: (active) => (
-      <VizPage date="Spring 2022 · Who sponsors" title="Fewer doors" sub={`${fmt(sponsors.list.length)} employers won approval for a new H-1B worker in 2025. Most did it once.`} source={HUB}>
+      <VizPage date="H-1B sponsorship · FY2025" title="Fewer doors" sub={`Most of the ${fmt(sponsors.list.length)} named employer groups had 1 initial H-1B petition approved. Size the stars by approvals to see which groups accounted for the most.`} source={HUB}>
         <Galaxy active={active} />
       </VizPage>
     ) },
@@ -198,11 +204,6 @@ export function storyPages(person, nav) {
     { key: "lottery", meter: optLeft("Marco", 3, "Marco needs a lottery win before this hits 0"), render: (active) => (
       <VizPage date="March 2025" title="1 draw" sub={`No extension means no second chance. ${ODDS}`} source={LOT}>
         <Chamber active={active} storyYear={2026} outcome="lose" who="Marco" />
-      </VizPage>
-    ) },
-    { key: "weights", meter: optLeft("Marco", 1, "1 month left and no visa"), render: (active) => (
-      <VizPage date="From 2026" title="And the next draw got harder" sub="Entries now scale with salary. Entry-level graduates like Marco get 1. The best paid get 4." source={<>Weighted selection final rule, 90 FR 60864, first used for FY2027 registrations. <a href={weighted.url}>Federal Register</a>. Salaries: BLS OEWS May 2025, approximate.</>}>
-        <Weights active={active} />
       </VizPage>
     ) },
     { key: "pass", meter: { label: "Status", value: "Ended", fraction: 0, tone: "warn", hint: "Marco has to leave the U.S." }, render: () => (
