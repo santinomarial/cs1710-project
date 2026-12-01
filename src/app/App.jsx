@@ -80,11 +80,15 @@ export default function App() {
 
   if (byId[route]) {
     const person = byId[route];
-    const next = nextAfter(person.id);
+    // Santino's story is the one the project presents: it always ends with a single button
+    // straight to the final record. Aaryan and Marco route to the next unopened passport.
+    const straightToFinale = person.id === "santino";
+    const next = straightToFinale ? null : nextAfter(person.id);
     const nav = {
       nextLabel: next ? `Next passport · ${next.name}` : "The final record",
       next: () => navigate(next ? "home" : "finale"),
       home: () => navigate("home"),
+      only: straightToFinale,
     };
     return <Story key={person.id} person={person} nav={nav} onExit={() => navigate("home")} onRestart={restart} />;
   }

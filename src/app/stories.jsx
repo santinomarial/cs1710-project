@@ -71,7 +71,7 @@ function End({ person, title, line, nav }) {
       <p className="line dim">{line}</p>
       <div className="end-actions">
         <button type="button" className="btn solid" onClick={nav.next}>{nav.nextLabel} <span>→</span></button>
-        <button type="button" className="btn" onClick={nav.home}>All passports</button>
+        {!nav.only && <button type="button" className="btn" onClick={nav.home}>All passports</button>}
       </div>
     </div>
   );
